@@ -176,6 +176,27 @@ function fakeMfa(st) {
   assert.ok(exp, 'expense stored'); assert.equal(exp[1].cat, 'tires'); assert.equal(exp[1].cost, 4200);
   ok('“bought winter tyres for 4200” → expense, category tyres, 4200 DKK');
 
+  const charges = () => [...rows.entries()].filter(([k, v]) => k.startsWith('data/users/u-123/car/items/') && v.type === 'charge').length;
+  nextReply = CHARGE;
+  await say(d, 'зарядил дома 38,4 кВт·ч за 96,5 крон', 900);
+  assert.equal(charges(), 1, 'same charge not saved twice');
+  assert.match(d.getElementById('toast').textContent, /already saved|уже есть/i);
+  ok('same charge again → not saved, says which record already exists');
+  nextReply = { records: [{ type: 'charge', date: '2026-12-13', kwh: 38.6, cost: 96.5, currency: 'DKK', location: 'home' }] };
+  await say(d, 'зарядил дома 38,6 кВт·ч за 96,5 крон', 900);
+  assert.equal(charges(), 1, 'near-identical charge waits for a second press');
+  const dr = d.querySelector('#drafts .draft'); assert.ok(dr, 'draft kept'); assert.match(dr.textContent, /already saved|уже есть/i);
+  dr.querySelector('[data-act=dsave]').click(); await sleep(400);
+  assert.equal(charges(), 2, 'second press saves it');
+  ok('almost the same charge → asks once, saves on the second press');
+  nextReply = { records: [{ type: 'odo', date: '2026-12-13', odometer_km: 9000 }] };
+  rows.set('data/users/u-123/car/items/o1', { type: 'odo', date: '2026-12-01', odometer_km: 9500 });
+  w.TLAPI.use('db').then((db) => db.doc('data/users/u-123/car/items/o1').set(rows.get('data/users/u-123/car/items/o1'))); await sleep(300);
+  await say(d, 'пробег 9000', 900);
+  const dr2 = d.querySelector('#drafts .draft'); assert.ok(dr2 && /odometer|пробег/i.test(dr2.textContent), 'odometer going backwards is questioned');
+  dr2.querySelector('[data-act=ddel]').click(); await sleep(100);
+  ok('odometer lower than an earlier reading → asks to check the numbers');
+
   // A photo entry: the picture gets a signed URL
   rows.set('data/users/u-123/car/items/ph1', { type: 'photo', date: '2026-12-13', note: 'car', asset: 'u-123/ph1.jpg' });
   w.TLAPI.use('db').then((db) => db.doc('data/users/u-123/car/items/ph1').set(rows.get('data/users/u-123/car/items/ph1')));
@@ -269,6 +290,34 @@ function fakeMfa(st) {
   w.location.hash = 'car'; await sleep(400);
   assert.ok(!d.getElementById('adminset').hidden); assert.ok(!d.getElementById('adm-mfa').hidden); assert.equal(d.getElementById('admfigs').textContent, '');
   ok('owner without two-step sign-in: panel asks to turn it on, shows no numbers');
+  assert.deepEqual(errors, []);
+  w.close();
+}
+
+/* ---------- 3b. Starting point: older records stay in the log but are not counted ---------- */
+{
+  const { w, d, errors } = await open({}, (w) => {
+    const S = (p, x) => w.localStorage.setItem('tldoc:' + p, JSON.stringify(x));
+    w.localStorage.setItem('tl-lang', 'en');
+    S('data/users/local/car', { model: 'Model Y', year: 2026, variant: 'Premium Long Range RWD', battery: 'unknown', wheels: '19"', tires: 'all', currency: 'DKK', nick: 'A', share: false, start_date: '2026-12-03', start_odo: 9000 });
+    S('data/users/local/car/items/c1', { type: 'charge', date: '2026-12-01', kwh: 37.5, cost: 75, currency: 'DKK', location: 'home', created: 1 });
+    S('data/users/local/car/items/c2', { type: 'charge', date: '2026-12-05', kwh: 44.4, cost: 160, currency: 'DKK', location: 'supercharger', created: 2 });
+    S('data/users/local/car/items/c3', { type: 'charge', date: '2026-12-07', kwh: 10, cost: 50, currency: 'DKK', location: 'public', created: 3 });
+    S('data/users/local/car/items/e1', { type: 'expense', date: '2026-11-02', cat: 'insurance', cost: 6000, currency: 'DKK', created: 4 });
+    S('data/users/local/car/items/b1', { type: 'battery', date: '2026-12-10', range_km: 560, odometer_km: 9873, created: 5 });
+  });
+  w.location.hash = 'me'; await sleep(400);
+  assert.match(d.getElementById('exnote').textContent, /Total for 12 months: 210 DKK/);
+  assert.match(d.getElementById('figs').textContent, /873/);
+  assert.match(d.getElementById('carcard').textContent, /Counting from/);
+  ok('starting point: costs 210 DKK (older charge and insurance left out), 873 km driven since 9 000 km');
+  w.location.hash = 'log'; await sleep(300);
+  const before = [...d.querySelectorAll('#entries li')].filter((li) => /before the starting point/.test(li.textContent)).length;
+  assert.equal(before, 2); assert.equal(d.querySelectorAll('#entries li').length, 5);
+  ok('log keeps all 5 records and marks the 2 older ones as not counted');
+  w.location.hash = 'car'; await sleep(300);
+  assert.equal(d.getElementById('c-sd').value, '2026-12-03'); assert.equal(d.getElementById('c-so').value, '9000');
+  ok('car settings show the starting point');
   assert.deepEqual(errors, []);
   w.close();
 }
