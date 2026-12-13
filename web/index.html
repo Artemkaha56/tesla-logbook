@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tesla owners logbook</title>
+<meta name="description" content="A shared logbook for Tesla owners: photograph screens, dictate or type, and the AI reads the numbers and files them: private entries, car details, care tips and chargers.">
+<meta name="theme-color" content="#e4002b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tesla Logbook"><link rel="stylesheet" href="fonts/archivo.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f1f1f1);--red:#e4002b;--grey:light-dark(#646464,#9e9e9e);--line:light-dark(#dcdcdc,#2e2e2e);--soft:light-dark(#f2f2f2,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}h2{font-size:clamp(28px,4.2vw,44px)}h3{font-size:20px}
+p{margin:8px 0 0;max-width:68ch}img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:2px solid var(--line);background:var(--bg);border-radius:0}textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--grey)}label>input,label>select,label>textarea{color:var(--ink);font-weight:400}
+.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:500;font-size:15px;min-height:44px}.ck input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;text-decoration:none}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.ghost{background:none;color:var(--ink)}.btn:disabled{opacity:.45;cursor:default}
+.w{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}section{padding:32px 0;border-bottom:2px solid var(--ink)}.muted{color:var(--grey);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.scroll{overflow-x:auto}
+.ro .wo,.nodb .wo{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:8px solid var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px 0 10px}
+h1{font-size:clamp(26px,5vw,40px)}h1 i{font-style:normal;color:var(--red)}
+.hr{display:flex;gap:8px;align-items:center}.lang select{width:auto;min-width:140px;font-weight:700;border-color:var(--ink)}
+.gear{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:2px solid var(--ink);color:inherit}
+.status{margin:6px 0 0;color:var(--red);font-weight:600}.status:empty{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:4px max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px))}
+.tabs a,.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;color:var(--grey);text-decoration:none;font-size:12px;font-weight:700;background:none;border:0;cursor:pointer;font-family:inherit}
+.tabs a[aria-current=page]{color:var(--ink)}.tabs a[aria-current=page] svg{color:var(--red)}
+.tabs .plus{color:#fff}.tabs .plus span.c{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:var(--red);margin-top:-30px;box-shadow:0 6px 16px rgba(0,0,0,.3)}.tabs .plus span.l{color:var(--ink)}
+@media(min-width:900px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:640px;border:2px solid var(--ink);border-bottom:0}}
+</style>
+<header class="w">
+  <div class="top">
+    <h1 data-i="title">Tesla-журнал</h1>
+    <div class="hr"><label class="lang"><span class="vh" data-i="lang_l">Язык</span><select id="lang"></select></label><a class="gear" href="#car" aria-label="car"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</header>
+
+<nav class="tabs wo-nav" aria-label="Tabs">
+  <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="tab_home">Обзор</span></a>
+  <a href="#log" data-tab="log"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i="tab_log">Журнал</span></a>
+  <button class="plus wo" data-act="addsheet" aria-label="add"><span class="c"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="l" data-i="tab_add">Добавить</span></button>
+  <a href="#owners" data-tab="owners"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i="nav_own">Владельцы</span></a>
+  <a href="#care" data-tab="tips"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span data-i="tab_tips">Советы</span></a>
+</nav>
+
+<div id="auth" class="w" hidden>
+<style>body.authon main,body.authon .tabs,body.authon footer,body.authon .gear{display:none!important}#auth{padding-top:28px;padding-bottom:48px}#authform{display:grid;gap:14px;max-width:440px}#authform .row{display:flex;gap:10px;flex-wrap:wrap}</style>
+<form id="authform" novalidate>
+  <h2 data-i="auth_h">Вход</h2>
+  <p data-i="auth_p"></p>
+  <label><span data-i="auth_email">E-mail</span><input id="au-email" type="email" autocomplete="email" inputmode="email" required></label>
+  <label><span data-i="auth_pass">Пароль</span><input id="au-pass" type="password" autocomplete="current-password" minlength="6" required><span class="muted" data-i="auth_pass_hint"></span></label>
+  <div class="row"><button class="btn red" type="submit" id="au-go">Войти</button><button class="btn ghost" type="button" id="au-mode">Создать аккаунт</button></div>
+  <p class="say" id="au-msg" role="status"></p>
+  <p class="muted"><a href="privacy.html" data-i="priv_link">Конфиденциальность</a></p>
+</form>
+</div>
+<main>
+<div id="v-me">
+<style>
+.carcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:20px 0;border-bottom:2px solid var(--ink)}
+.carcard .m{font-size:clamp(30px,6vw,52px);font-weight:800;font-stretch:112%;line-height:1}.carcard .v{font-weight:700;margin-top:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pill{border:1.5px solid var(--line);padding:3px 10px;font-size:14px;font-weight:600}.pill.on{border-color:var(--red);color:var(--red)}
+.carcard a.btn{align-self:start}@media(max-width:560px){.carcard{grid-template-columns:minmax(0,1fr)}.carcard a.btn{justify-self:start}}
+.ob{margin-top:18px}.ob h2{font-size:24px}.obl{list-style:none;margin:10px 0 0;padding:0;border-top:2px solid var(--ink)}
+.obl li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.obl .n{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800}.obl li.done .n{background:var(--ink);color:var(--bg)}.obl li.done b{text-decoration:line-through;color:var(--grey)}
+.obl b{display:block}.obl .muted{display:block}
+.obl .go{min-height:44px;padding:0 14px;background:var(--red);color:#fff;border:0;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;text-decoration:none}
+@media(max-width:520px){.obl li{grid-template-columns:36px minmax(0,1fr)}.obl .go{grid-column:2;justify-self:start}}
+.drafts{display:grid;gap:4px}.drafts:empty{display:none}
+.draft{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:14px 0;border-top:3px solid var(--ink)}
+.thumb{width:84px;height:112px;background:var(--soft)}.thumb img{width:84px;height:112px;object-fit:cover;display:block}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dhead select{width:auto}
+.spin{color:var(--red);font-weight:700}.msg{margin:6px 0 0;font-size:14px;color:var(--grey)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0 12px}.fg .wide{grid-column:1/-1}
+.say{color:var(--red);font-weight:700;margin:10px 0 0}.say:empty{display:none}
+.pprev{width:120px;height:90px;object-fit:cover;display:block}.pimgv{width:140px;height:105px;object-fit:cover;display:block;margin-top:8px;background:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));border-top:2px solid var(--ink);margin-top:16px}
+.fig{padding:14px 12px 16px 0;border-bottom:1px solid var(--line)}.fig b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(34px,5.5vw,56px);line-height:1;font-variant-numeric:tabular-nums}.fig b small{font-size:15px;font-weight:600;margin-left:5px}.fig span{font-size:14px;color:var(--grey)}.fig.key b{color:var(--red)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px}
+.charts h3{border-top:5px solid var(--ink);padding-top:8px;margin-bottom:12px}
+.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bt{display:flex;align-items:center;gap:8px}.bt i{display:block;height:22px;min-width:3px;background:var(--ink)}.bt i.hi{background:var(--red)}.bt em{font-style:normal;font-weight:700;white-space:nowrap}
+.split{display:flex;height:28px;margin:8px 0}.split i{display:block;height:100%}
+#cons-wrap{width:100%}#cons{display:block;color:var(--ink)}
+.list{list-style:none;margin:12px 0 0;padding:0}.list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ic{width:44px;height:44px;display:grid;place-items:center;background:var(--soft)}.ic.charge{color:var(--red)}
+.ph{width:44px;height:44px;background:var(--soft);object-fit:cover;display:block}.list b{display:block}.list .muted{display:block}
+.act{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:560px){.list li{grid-template-columns:44px minmax(0,1fr)}.list .act{grid-column:2}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:16px}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--soft)}
+.more a{color:var(--red);font-weight:700}
+</style>
+<section style="padding-top:0"><div class="w">
+  <div class="carcard" id="carcard"></div>
+  <div class="ob" id="ob"></div>
+  <div class="drafts" id="drafts" style="margin-top:16px"></div>
+  <button class="btn" data-act="saveall" id="saveall" hidden data-i="save_all" style="margin-top:8px">Сохранить все</button>
+</div></section>
+<section><div class="w">
+  <h2 data-i="me_h">Как у вас идёт</h2>
+  <div class="figs" id="figs"></div>
+  <div id="fuelcmp" style="margin-top:22px"></div>
+</div></section>
+<section id="batsec"><div class="w">
+  <h2 data-i="b_h">Батарея</h2>
+  <div class="figs" id="bfigs"></div>
+  <p class="muted" id="bnote"></p>
+  <h3 data-i="b_real" style="margin-top:22px">Реальный запас хода</h3>
+  <div class="bars" id="realr"></div>
+  <p class="muted" data-i="b_realnote"></p>
+</div></section>
+<section><div class="w charts">
+  <div><h3 data-i="ch_cons">Расход, Wh/km</h3><div id="cons-wrap"><svg id="cons" height="200"></svg></div><p class="muted" id="consnote"></p></div>
+  <div><h3 data-i="ch_season">По сезонам</h3><div class="bars" id="seasons"></div></div>
+  <div><h3 data-i="ch_tires">По шинам</h3><div class="bars" id="tiresb"></div></div>
+  <div><h3 data-i="b_temp">По температуре</h3><div class="bars" id="tempb"></div></div>
+  <div><h3 data-i="ch_month">Расходы по месяцам</h3><div class="bars" id="months"></div><p class="muted" data-i="ch_note"></p></div>
+  <div><h3 data-i="ch_split">Где заряжаетесь</h3><div id="split"></div><div class="scroll"><div id="places"></div></div></div>
+</div></section>
+<section><div class="w">
+  <h2 data-i="recent_h">Последние записи</h2>
+  <ul class="list" id="recent"></ul>
+  <p class="more"><a href="#log" data-i="all_entries">Весь журнал</a></p>
+</div></section>
+</div>
+
+<div id="v-log" hidden>
+<style>.fchips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}.fchips button{flex:none;min-height:40px;padding:0 12px;border:2px solid var(--ink);background:none;font-weight:600;cursor:pointer;font-family:inherit}.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:22px;border-bottom:2px solid var(--ink);padding-bottom:4px}.mh h3{font-size:20px;text-transform:capitalize}</style>
+<section><div class="w">
+  <h2 data-i="tab_log">Журнал</h2><p class="muted" data-i="private_note"></p>
+  <div class="fchips" id="logf"></div>
+  <div id="entries"></div>
+</div></section>
+<section><div class="w"><h2 data-i="photos_h">Фото машины</h2><div class="gal" id="gal"></div></div></section>
+</div>
+
+<div id="v-owners" hidden>
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px;margin-top:24px}
+.met h3{border-top:5px solid var(--ink);padding-top:8px}.met dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;align-items:baseline}.met dt{color:var(--grey);font-size:14px}.met dd{margin:0;font-weight:800;font-stretch:112%;font-size:28px;font-variant-numeric:tabular-nums}.met dd.you{color:var(--red)}
+table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}th{font-size:13px;color:var(--grey);font-weight:600;border-bottom:2px solid var(--ink)}td.n{font-variant-numeric:tabular-nums}tr.me td{background:var(--soft)}tr.me td:first-child{box-shadow:inset 5px 0 var(--red)}
+.big{font-size:clamp(48px,8vw,88px);font-weight:800;font-stretch:112%;line-height:1;color:var(--red)}
+.their{margin-top:20px;border-top:5px solid var(--red);padding-top:14px}
+</style>
+<section><div class="w">
+  <h2 data-i="own_h">Сравнение с другими владельцами</h2><p data-i="own_p"></p><p class="muted" id="sharestate"></p>
+  <div class="filters">
+    <label><span data-i="model">Модель</span><select id="f-model" data-f="model"></select></label>
+    <label><span data-i="year">Год</span><select id="f-year" data-f="year"></select></label>
+    <label><span data-i="variant">Версия</span><select id="f-variant" data-f="variant"></select></label>
+  </div>
+  <div class="row" style="margin-top:22px;gap:6px 18px;align-items:baseline"><span class="big" id="rankn">—</span><span id="rankt" class="muted"></span></div>
+  <div class="mets" id="mets"></div>
+</div></section>
+<section><div class="w charts">
+  <div><h3 data-i="ch_season">По сезонам</h3><div class="bars" id="g-season"></div></div>
+  <div><h3 data-i="ch_tires">По шинам</h3><div class="bars" id="g-tires"></div></div>
+  <div><h3 data-i="ch_wheels">По дискам</h3><div class="bars" id="g-wheels"></div></div>
+  <div><h3 data-i="sc_h">Запас при 100 % и пробег</h3><div id="g-scatter"></div></div>
+</div></section>
+<section><div class="w">
+  <div class="scroll"><table id="otable"></table></div>
+  <div class="their" id="their" hidden></div>
+</div></section>
+</div>
+
+<style>
+.seg{display:flex;border:2px solid var(--ink);margin-top:14px;max-width:520px}.seg a{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;font-weight:700;padding:0 8px}.seg a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.shoot{gap:14px;display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;background:var(--red);color:#fff;font-weight:800;font-stretch:112%;font-size:clamp(18px,2.6vw,22px);cursor:pointer;text-align:center;padding:12px;border:0;font-family:inherit;max-width:640px;margin-top:16px}
+.shoot.alt{background:var(--ink);color:var(--bg);margin-top:8px}
+.topics{margin-top:20px;border-top:2px solid var(--ink)}
+details.tp{border-bottom:1px solid var(--line)}details.tp>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:10px 0;cursor:pointer;font-weight:800;font-stretch:112%;font-size:clamp(19px,2.4vw,24px)}details.tp>summary::-webkit-details-marker{display:none}
+details.tp>summary::after{content:"+";font-size:30px;line-height:1;color:var(--red);flex:none}details.tp[open]>summary::after{content:"–"}
+.cnt{margin-left:auto;font-size:15px;font-weight:700;color:var(--grey);font-stretch:100%}
+.posts{display:grid;gap:0}.post{padding:14px 0;border-top:1px solid var(--line)}.post h4{margin:0;font-size:18px;font-weight:800}.post ul{margin:8px 0 0;padding-left:20px}.post li{margin:2px 0}.meta{color:var(--grey);font-size:14px}.stars{color:var(--red);letter-spacing:2px}
+.pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;padding:14px;margin:10px 0 18px;background:var(--soft)}.pform .wide{grid-column:1/-1}
+</style>
+<div id="v-care" hidden>
+<section><div class="w">
+  <h2 data-i="tab_tips">Советы</h2>
+  <nav class="seg"><a href="#care" aria-current="page" data-i="nav_exp">Уход и опыт</a><a href="#chargers" data-i="nav_chg">Зарядки</a></nav>
+  <p data-i="exp_p"></p>
+  <label class="shoot wo" for="snap" data-ctx="post"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i="snap_post">Снимите чек или товар</span></label>
+  <button class="shoot alt wo" data-act="sheet"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i="say_btn">Сказать или написать</span></button>
+  <p class="say" id="postmsg" role="status"></p>
+  <div class="topics" id="topics"></div>
+</div></section>
+</div>
+
+<div id="v-chargers" hidden>
+<section><div class="w">
+  <h2 data-i="tab_tips">Советы</h2>
+  <nav class="seg"><a href="#care" data-i="nav_exp">Уход и опыт</a><a href="#chargers" aria-current="page" data-i="nav_chg">Зарядки</a></nav>
+  <p data-i="chg_p"></p>
+  <label class="shoot wo" for="snap" data-ctx="chg"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i="snap_chg">Снимите зарядку</span></label>
+  <button class="shoot alt wo" data-act="sheet"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i="say_btn">Сказать или написать</span></button>
+  <p class="say" id="chgmsg" role="status"></p>
+  <details class="tp wo" id="cadd"><summary data-i="c_add">Добавить станцию</summary>
+    <form class="pform" id="cform">
+      <img class="pprev wide" id="c-prev" alt="" hidden>
+      <label><span data-i="c_name">Название / адрес</span><input id="c-name" maxlength="80"></label>
+      <label><span data-i="c_city">Город</span><input id="c-city" maxlength="50"></label>
+      <label><span data-i="country">Страна</span><input id="c-country" maxlength="40"></label>
+      <label><span data-i="c_net">Сеть</span><select id="c-net"></select></label>
+      <label><span data-i="c_kw">Мощность, kW</span><input id="c-kw" inputmode="decimal"></label>
+      <label><span data-i="c_price">Цена за kWh</span><input id="c-price" inputmode="decimal"></label>
+      <label><span data-i="currency">Валюта</span><select id="c-cur"></select></label>
+      <label><span data-i="p_rating">Оценка</span><select id="c-rating"></select></label>
+      <label class="wide"><span data-i="c_text">Отзыв</span><textarea id="c-text" maxlength="1000"></textarea></label>
+      <div class="wide row"><button class="btn red" type="submit" data-i="p_send">Опубликовать</button><span class="muted" data-i="p_public"></span></div>
+    </form>
+  </details>
+  <label style="margin-top:18px"><span data-i="c_search">Поиск</span><input id="c-search" type="search"></label>
+  <div class="posts" id="clist" style="margin-top:12px"></div>
+</div></section>
+</div>
+
+<div id="v-car" hidden>
+<style>.refbox summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}.refrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.refrow span{display:block;font-weight:400;font-size:14px}table.pl{margin-top:12px}table.pl td,table.pl th{padding:6px 8px}</style>
+<style>.cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px;max-width:900px}.cform .wide{grid-column:1/-1}</style>
+<section><div class="w">
+  <h2 data-i="nav_car">Настройки машины</h2><p data-i="setup_p"></p>
+  <label class="shoot wo" for="snap" data-ctx="car"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i="snap_car">Снимите экран машины</span></label>
+  <p class="muted" data-i="ob1h"></p>
+  <p class="say" id="carmsg" role="status"></p>
+  <p class="muted" style="margin-top:18px;font-weight:700" data-i="manual_or"></p>
+  <form class="cform" id="carform">
+    <label><span data-i="model">Модель</span><select id="c-model"></select></label>
+    <label><span data-i="year">Год</span><select id="c-year"></select></label>
+    <label><span data-i="variant">Версия</span><select id="c-variant"></select></label>
+    <label><span data-i="battery">Батарея</span><select id="c-battery"></select></label>
+    <label><span data-i="wheels">Диаметр дисков</span><select id="c-wheels"></select></label>
+    <label><span data-i="tires">Шины сейчас</span><select id="c-tires"></select></label>
+    <label><span data-i="country">Страна</span><input id="c-ctry" maxlength="40"></label>
+    <label><span data-i="currency">Валюта</span><select id="c-currency"></select></label>
+    <p class="wide" style="margin:10px 0 0;font-weight:800;color:var(--ink)" data-i="fu_set">Сравнение с бензином</p>
+    <label><span data-i="fu_l100">Расход бензиновой машины, л/100 км</span><input id="c-fl" inputmode="decimal" maxlength="5"></label>
+    <label><span data-i="fu_price">Цена литра бензина</span><input id="c-fp" inputmode="decimal" maxlength="7"></label>
+    <p class="wide" style="margin:10px 0 0;font-weight:800;color:var(--ink)" data-i="nb_h">Батарея новой машины</p>
+    <label><span data-i="nb_cap">Полезная ёмкость новой, кВт·ч</span><input id="c-cap" inputmode="decimal" maxlength="6"></label>
+    <label><span data-i="nb_r100">Запас при 100 % у новой, км</span><input id="c-r100" inputmode="decimal" maxlength="5"></label>
+    <p class="muted wide" data-i="nb_how"></p>
+    <details class="wide refbox"><summary data-i="ref_h">Справка</summary><div id="reflist"></div><p class="muted" data-i="ref_note"></p></details>
+    <label class="wide"><span data-i="nick">Ник</span><input id="c-nick" maxlength="30"><span class="muted" data-i="nick_hint"></span></label>
+    <label class="ck wide"><input type="checkbox" id="c-share"><span data-i="share">Делиться моими итогами</span></label>
+    <label class="ck wide"><input type="checkbox" id="c-shareph"><span data-i="share_ph">Показывать фото</span></label>
+    <p class="muted wide" data-i="share_hint"></p>
+    <div class="wide wo"><button class="btn red" type="submit" id="c-save" data-i="save_car">Сохранить машину</button></div>
+  </form>
+</div></section>
+<section id="datasec"><div class="w">
+  <h2 data-i="dt_h">Данные</h2><p class="muted" data-i="dt_note"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn ghost" type="button" data-act="expcsv" data-i="dt_csv">CSV</button>
+    <button class="btn ghost" type="button" data-act="expjson" data-i="dt_json">JSON</button>
+    <label class="btn ghost wo" for="impf" data-i="dt_imp">Восстановить</label>
+  </div>
+  <input class="vh" type="file" id="impf" accept="application/json,.json">
+  <p class="say" id="dtmsg" role="status"></p>
+</div></section>
+<section id="aiset"><div class="w">
+  <style>#aiset details{margin-top:6px}#aiset summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}#accset .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}</style>
+  <h2 data-i="ai_h">Распознавание (ИИ)</h2><p data-i="ai_p"></p>
+  <p class="say" id="ai-local" hidden data-i="ai_local"></p>
+  <form class="cform" id="aiform">
+    <label class="wide"><span data-i="ai_pick">Какой ИИ</span><select id="ai-prov"></select></label>
+    <details class="wide" id="ai-own"><summary data-i="ai_own">Свои ключи</summary>
+      <p class="muted" data-i="ai_own_p"></p>
+      <div class="cform" style="margin-top:8px">
+        <label><span>Claude</span><input id="ai-k-anthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+        <label><span data-i="ai_model">Модель</span><input id="ai-m-anthropic" autocomplete="off" spellcheck="false"></label>
+        <label><span>ChatGPT</span><input id="ai-k-openai" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
+        <label><span data-i="ai_model">Модель</span><input id="ai-m-openai" autocomplete="off" spellcheck="false"></label>
+        <label><span>Gemini</span><input id="ai-k-gemini" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+        <label><span data-i="ai_model">Модель</span><input id="ai-m-gemini" autocomplete="off" spellcheck="false"></label>
+      </div>
+    </details>
+    <div class="wide row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn red" type="submit" data-i="ai_save">Сохранить</button><button class="btn ghost" type="button" id="ai-test" data-i="ai_test">Проверить</button></div>
+    <p class="say wide" id="ai-msg" role="status"></p>
+  </form>
+</div></section>
+<section id="accset"><div class="w">
+  <h2 data-i="acc_h">Аккаунт</h2>
+  <p id="acc-who"></p><p class="muted" id="acc-local" hidden data-i="mode_local"></p>
+  <div class="row"><button class="btn" type="button" id="inst" hidden data-i="install">Установить</button><button class="btn ghost" type="button" id="acc-out" data-i="acc_out">Выйти</button><button class="btn ghost" type="button" id="acc-del" data-i="acc_del">Удалить мои данные</button><a class="btn ghost" href="privacy.html" data-i="priv_link">Конфиденциальность</a></div>
+  <p class="muted" id="inst-ios" hidden data-i="install_ios"></p>
+</div></section>
+</div>
+</main>
+
+<style>footer{padding:24px 0 20px}.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:700;z-index:12;max-width:90vw}
+.busy{top:12px;bottom:auto;background:var(--red);color:#fff}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:5px solid var(--ink);padding:16px 0 max(18px,env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.25);max-height:88vh;overflow:auto}.sheet textarea{margin-top:10px;min-height:130px}
+@media(min-width:900px){.sheet{left:50%;right:auto;transform:translateX(-50%);width:680px;border:2px solid var(--ink);border-top:5px solid var(--ink)}}
+.opts{display:grid;gap:10px;margin-top:14px}.opt{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:14px;border:2px solid var(--ink);background:none;cursor:pointer;font-family:inherit;color:inherit;min-height:72px}
+.opt .oi{width:52px;height:52px;display:grid;place-items:center;background:var(--red);color:#fff}.opt.k .oi{background:var(--ink);color:var(--bg)}.opt.g .oi{background:var(--soft);color:var(--ink)}
+.opt{color:var(--ink);font-weight:400;font-size:16px}.opt b{display:block;font-size:18px;font-weight:800}.opt span.muted{display:block;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips button{min-height:40px;padding:0 12px;border:2px solid var(--ink);background:none;font-weight:600;cursor:pointer;font-family:inherit}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.more2{margin-top:14px;border-top:1px solid var(--line)}.more2>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--grey)}</style>
+<footer class="w"><p class="muted" data-i="privacy"></p></footer>
+<div class="backdrop" id="backdrop" hidden data-act="closesheets"></div>
+<div class="sheet" id="addsheet" hidden role="dialog" aria-labelledby="add-h"><div class="w">
+  <div class="row" style="justify-content:space-between"><h3 id="add-h" data-i="add_title">Что добавить?</h3><button class="btn ghost" data-act="closesheets" data-i="close">Закрыть</button></div>
+  <p class="muted" data-i="add_hint"></p>
+  <div class="opts">
+    <label class="opt" for="snap" data-ctx="view"><span class="oi"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span><b data-i="snap_big">Снять или выбрать фото</b><span class="muted" data-i="how2"></span></span></label>
+    <button class="opt k" data-act="sheet"><span class="oi"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b data-i="say_btn">Сказать или написать</b><span class="muted" data-i="say_ph"></span></span></button>
+    <button class="opt g" data-act="manual"><span class="oi"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b data-i="btn_manual">Ввести вручную</b></span></button>
+  </div>
+  <details class="more2"><summary data-i="more">Ещё настройки</summary>
+    <p class="muted" data-i="hint_type"></p>
+    <div class="chips" role="group">
+      <button data-cat="auto" aria-pressed="true" data-i="cat_auto">Авто</button><button data-cat="charge" aria-pressed="false" data-i="cat_charge">Зарядка</button><button data-cat="trip" aria-pressed="false" data-i="cat_trip">Расход</button><button data-cat="cost" aria-pressed="false" data-i="cat_cost">Деньги</button><button data-cat="battery" aria-pressed="false" data-i="cat_battery">Батарея</button><button data-cat="photo" aria-pressed="false" data-i="cat_photo">Фото машины</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="o-auto"><span data-i="autosave">Сохранять сразу после чтения</span></label>
+    <label class="ck"><input type="checkbox" id="o-attach"><span data-i="attach">Прикреплять снимок к записи</span></label>
+    <p class="muted" id="diag"></p>
+  </details>
+</div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-labelledby="sheet-h"><div class="w">
+  <div class="row" style="justify-content:space-between"><h3 id="sheet-h" data-i="say_h">Скажите или напишите</h3><button class="btn ghost" data-act="sheetclose" data-i="close">Закрыть</button></div>
+  <textarea id="say-text" maxlength="4000"></textarea>
+  <p class="say" id="say-state" role="status"></p><p class="muted" id="say-partial"></p>
+  <div class="row"><button class="btn ghost" id="mic" data-act="mic" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i="mic">Говорить</span></button><button class="btn red" data-act="saysend" data-i="send">Готово</button></div>
+  <p class="muted" id="say-hint" data-i="say_hint" hidden></p><p class="say" id="say-kbd" data-i="say_kbd"></p>
+</div></div>
+<input class="vh" type="file" id="snap" accept="image/*" multiple>
+<div class="toast" id="toast" hidden></div><div class="toast busy" id="busy" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="ai-providers.js"></script>
+<script src="i18n-pwa.js"></script>
+<script src="api.js"></script>
+<script>
+{
+const L={
+en:{fu_set:"Compare with petrol (optional)",fu_l100:"Petrol car consumption, l/100 km",fu_price:"Petrol price per litre",fu_need:"Enter petrol consumption and price in the car settings to see your savings.",fu_h:"Versus a petrol car",fu_save1000:"Saved per 1,000 km",fu_total:"Saved over the whole mileage (estimate)",fu_p100:"Petrol per 100 km",fu_e100:"Electricity per 100 km",fu_note:"Estimate: your electricity cost per 100 km versus a car using {l} l/100 km at {p} per litre.",b_h:"Battery",b_cap:"Capacity now",b_capn:"capacity estimated from {n} charges: kWh ÷ % added",b_nocap:"Capacity appears after 2 charges that show kWh and the start and end %",b_hsrc_screen:"health from the screen",b_hsrc_cap:"health = capacity now ÷ capacity when new",b_hsrc_range:"health = range at 100% ÷ range when new",b_hsrc_comm:"health compared with new cars like yours ({n})",b_real:"Real-world range",b_realnote:"Estimate: capacity ÷ your consumption in that season.",b_avg:"average",b_temp:"Consumption by temperature",tb0:"below 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"above 20 °C",pl_home:"Home",pl_sc:"Supercharger",pl_pub:"Public",pl_price:"Price per kWh",pl_n:"Charges",nb_h:"Battery when new (optional)",nb_cap:"Usable capacity when new, kWh",nb_r100:"Range at 100% when new, km",nb_how:"Used for battery health. If empty, we compare with new cars like yours from the shared list.",ref_h:"Reference: capacity from EV Database",ref_use:"Use",ref_note:"Estimates by EV Database (ev-database.org), not Tesla data. WLTP is the test-cycle rating, not what the car shows.",ref_none:"No reference for this model — enter the capacity yourself.",dt_h:"Data",dt_note:"Download your entries or move them to another app. Photos are not included.",dt_csv:"Spreadsheet (CSV)",dt_json:"Backup",dt_imp:"Restore from backup",dt_ok:"Entries restored: {n}",dt_bad:"That file doesn’t fit — use a backup from this app.",dt_done:"File ready",sc_h:"Range at 100% vs. mileage",g_cap:"Capacity, kWh",tab_home:'Overview',tab_log:'Log',tab_tips:'Tips',tab_add:'Add',add_title:'What do you want to add?',add_hint:'Claude works out what it is and files it in the right place.',ob_h:'Get started in 4 steps',ob1:'Car',ob1h:'Screenshot the Tesla app: the bottom of its main screen shows model, odometer and VIN.',ob2:'Consumption',ob2h:'In the car open Energy → Trips and photograph the whole screen.',ob3:'Charging',ob3h:'Snap a charging session: in the Tesla app or your home charger’s app.',ob4:'Comparison',ob4h:'Turn on sharing to see yourself among other owners.',recent_h:'Latest entries',all_entries:'Full log',t_meter:'Trip meter',t_odo:'Odometer',f_meter:'Meter (as named in the car)',dup:'Already saved — skipped.',need_car_h:'Add your car',need_car_p:'Snap the car’s screen or the Tesla app — the model fills in itself. You can add entries right away.',d_photo:'Photo reading',d_voice:'Microphone on the page',d_save:'Saving',saved_n:'Saved: {x}',say_kbd:'This page has no microphone button in this app. Tap the box, then the microphone on your phone’s keyboard, and speak — the text appears by itself. Then tap “Done”.',listening:'Listening — go ahead…',say_btn:'Say or write',say_h:'Say it or write it',say_ph:'For example: charged at a Supercharger yesterday, 45 kWh for 160 kr',say_hint:'Dictate with “Speak” or your phone keyboard’s microphone. Claude works out where it belongs.',mic:'Speak',mic_stop:'Stop',send:'Done',working:'Claude is sorting it out…',nothing:'Found nothing to save — add a bit more detail.',mic_fail:'The microphone isn’t available — type it instead.',title:'Tesla logbook',sub:'Photograph your Tesla’s screens — charging, consumption, money, battery. Claude reads the numbers. Compare with other owners.',nav_me:'My car',nav_own:'Owners',nav_exp:'Care & tips',nav_chg:'Chargers',nav_car:'Car settings',
+setup_h:'First, your car',setup_p:'Pick the model and year once. Your entries are private; only totals are shared, and only if you allow it.',model:'Model',year:'Year',variant:'Version',battery:'Battery pack',wheels:'Wheel size',tires:'Tyres now',country:'Country',currency:'Currency',nick:'Nickname',nick_hint:'Shown with your shared figures and posts',share:'Share my totals in the owners’ comparison',share_ph:'Show my car photos to others',share_hint:'Unticked: only you see your data.',save_car:'Save car',unknown:"Don't know",other:'Other',
+tire_summer:'Summer',tire_winter:'Winter',tire_all:'All-season',
+add_h:'Add a photo',add_p:'Say what it shows, or leave Auto. Claude reads the numbers; you check and save.',cat_auto:'Auto',cat_charge:'Charging',cat_trip:'Consumption',cat_cost:'Money',cat_battery:'Range / battery',cat_photo:'Car photo',
+btn_photo:'Take or choose photos',btn_manual:'Enter by hand',reading:'Claude is reading the photo…',read_fail:"Couldn't read it — fill in by hand",no_ai:"Photo reading isn't available here — fill in by hand",rate:'Too many photos at once — wait a minute',save:'Save',save_all:'Save all',discard:'Remove',saved:'Saved',autosave:'Save right after reading',attach:'Attach the picture to the entry',check_hint:'Check the numbers, then save',need_val:'Add at least one number',drafts_empty:'Photos you add appear here as entries to check.',
+f_type:'Type',f_date:'Date',f_kwh:'kWh',f_cost:'Amount',f_currency:'Currency',f_location:'Where',f_soc1:'From %',f_soc2:'To %',f_km:'km',f_whkm:'Consumption, Wh/km',f_temp:'Outside, °C',f_tires:'Tyres',f_range:'Range at 100 %, km',f_health:'Battery health, %',f_odo:'Odometer, km',f_note:'Note',
+loc_home:'Home',loc_sc:'Supercharger',loc_public:'Other public charger',t_charge:'Charging',t_trip:'Trip / consumption',t_cost:'Money',t_battery:'Battery',t_photo:'Photo',
+s_whkm:'Average consumption',s_c100:'Cost per 100 km',s_price:'Price per kWh',s_cost:'Spent',s_kwh:'Charged',s_health:'Battery health',s_range:'Range at 100 %',s_home:'Charged at home',s_km:'Distance driven',
+me_h:'How it’s going',private_note:'Only you see your entries.',shared_on:'Your totals are shared in the comparison.',shared_off:'You are not sharing — you are not in the comparison.',edit_car:'Change car',
+ch_month:'Spending by month',ch_note:'A month total from “Money” replaces that month’s single charges.',ch_cons:'Consumption per entry, Wh/km',ch_split:'Where you charge',ch_season:'Consumption by season, Wh/km',ch_tires:'Consumption by tyres, Wh/km',ch_wheels:'Consumption by wheel size, Wh/km',ch_avg:'average',ch_few:'Add at least two consumption entries to see the trend.',ch_none:'No data yet.',home_l:'Home',other_l:'Elsewhere',
+season_w:'Winter',season_m:'Spring / autumn',season_s:'Summer',entries_h:'All entries',photos_h:'Photos of the car',empty_me:'No entries yet. Photograph a charging or consumption screen — Claude sorts it out.',del:'Delete',del2:'Delete for sure?',edit:'Edit',
+own_h:'Compare with other owners',own_p:'Only owners who share their totals. Lower Wh/km is better.',all:'All',avg:'Average',best:'Best',worst:'Worst',you:'You',rank:'your place by consumption among {n} cars',cars_n:'cars',own_empty:'No shared data for this group yet.',col_owner:'Owner',col_car:'Car',col_n:'Entries',cur_note:'Prices compared in {c} only.',open:'Open',close:'Close',
+g_whkm:'Consumption, Wh/km',g_price:'Price per kWh',g_range:'Range at 100 %, km',g_health:'Battery health, %',
+exp_h:'Owners’ experience',exp_p:'Pick a topic: advice, prices and reviews from owners. Add yours — what you did, what it cost, the nuances point by point.',
+tp_wash:'Washing and drying',tp_interior:'Interior and cleaning',tp_protect:'Ceramic, PPF and polishing',tp_tires:'Tyres and wheels',tp_home:'Charging at home',tp_road:'Charging on the road and trips',tp_winter:'Winter',tp_battery:'Battery and range',tp_service:'Service and repairs',tp_acc:'Accessories',tp_ins:'Insurance and costs',tp_tricks:'Tips and tricks',
+p_add:'Add your experience',p_title:'In short: what you did',p_where:'Where / which product',p_cost:'What it cost',p_rating:'Rating',p_points:'Nuances — one per line',p_send:'Publish',p_public:'Published under your nickname, visible to everyone with access.',p_empty:'Nobody has written yet — be the first.',p_need:'Write at least a title or a point.',
+chg_h:'Where to charge',chg_p:'Chargers owners recommend: real power, price and rating.',c_name:'Name / address',c_city:'City',c_net:'Network',c_kw:'Real power, kW',c_price:'Price per kWh',c_text:'Review',c_add:'Add a charger',c_search:'Search by city or name',c_empty:'No chargers yet — add the first one.',c_need:'Name and city are needed.',
+st_loading:'Loading data…',st_slow:"Data can't be reached yet — check your connection.",st_nodb:'Sign in to Claude to save and see shared data.',st_ro:'You can only view — adding data needs the Contributor or Editor role on this page.',st_err:'Not saved: ',st_quota:'the database is full — delete old entries.',st_stale:'Could not read the latest data — try again.',
+privacy:'Your entries are private. Shared totals, posts, chargers and shown photos are visible to everyone with access to this page — don’t photograph addresses or names.',recalc:'recalculated from {r} km at {p} %',by:'by',add_h:'Snap it — Claude does the rest',how_h:'How it works',how1:'Tap “Snap”.',how2:'Photograph the car’s screen or take a screenshot of the Tesla app, a charging app or a receipt.',how3:'Claude works out what it is and puts every number in the right place.',snap:'Snap',snap_big:'Snap or choose a photo',snap_car:'Snap the car’s screen or the Tesla app — it fills in itself',snap_car_hint:'Any car or Tesla-app screen that shows the model, version or VIN works.',snap_post:'Snap a receipt or the product — it fills in itself',snap_chg:'Snap the charger or the charging app — it fills in itself',filled:'Filled in automatically — check it and save.',hint_type:'Tell Claude what the photo is (optional)',more:'More settings',manual_or:'or pick by hand',lang_l:'Language'},
+ru:{fu_set:"Сравнение с бензином (необязательно)",fu_l100:"Расход бензиновой машины, л/100 км",fu_price:"Цена литра бензина",fu_need:"Впишите расход и цену бензина в настройках машины — увидите экономию.",fu_h:"Против бензиновой машины",fu_save1000:"Экономия на 1000 км",fu_total:"Экономия за весь пробег (оценка)",fu_p100:"Бензин на 100 км",fu_e100:"Электричество на 100 км",fu_note:"Оценка: ваша цена 100 км на электричестве против машины с расходом {l} л/100 км при цене {p} за литр.",b_h:"Батарея",b_cap:"Ёмкость сейчас",b_capn:"ёмкость — оценка по {n} зарядкам: кВт·ч ÷ прибавка %",b_nocap:"Ёмкость появится после 2 зарядок, где видно кВт·ч и проценты «с» и «до»",b_hsrc_screen:"здоровье — с экрана",b_hsrc_cap:"здоровье = ёмкость сейчас ÷ ёмкость новой",b_hsrc_range:"здоровье = запас при 100 % ÷ запас новой",b_hsrc_comm:"здоровье — сравнение с новыми такими же машинами ({n})",b_real:"Реальный запас хода",b_realnote:"Оценка: ёмкость ÷ ваш расход в этот сезон.",b_avg:"в среднем",b_temp:"Расход по температуре",tb0:"ниже 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"выше 20 °C",pl_home:"Дома",pl_sc:"Supercharger",pl_pub:"Публичные",pl_price:"Цена за кВт·ч",pl_n:"Зарядок",nb_h:"Батарея новой машины (необязательно)",nb_cap:"Полезная ёмкость новой, кВт·ч",nb_r100:"Запас при 100 % у новой, км",nb_how:"Нужно для здоровья батареи. Если пусто — сравним с новыми такими же машинами из общего списка.",ref_h:"Справка: ёмкость по EV Database",ref_use:"Подставить",ref_note:"Оценки EV Database (ev-database.org), не данные Tesla. WLTP — нормативный запас по тесту, а не показания машины.",ref_none:"Для этой модели справки нет — впишите ёмкость сами.",dt_h:"Данные",dt_note:"Скачайте свои записи или перенесите их в другое приложение. Фото в копию не входят.",dt_csv:"Таблица (CSV)",dt_json:"Резервная копия",dt_imp:"Восстановить из копии",dt_ok:"Загружено записей: {n}",dt_bad:"Файл не подошёл — нужна резервная копия из этого приложения.",dt_done:"Файл готов",sc_h:"Запас при 100 % и пробег",g_cap:"Ёмкость, кВт·ч",tab_home:'Обзор',tab_log:'Журнал',tab_tips:'Советы',tab_add:'Добавить',add_title:'Что добавить?',add_hint:'Claude сам поймёт, что это, и запишет куда нужно.',ob_h:'Начните за 4 шага',ob1:'Машина',ob1h:'Снимите приложение Tesla: внизу главного экрана видны модель, пробег и VIN.',ob2:'Расход',ob2h:'В машине откройте Энергия → Поездки и снимите весь экран.',ob3:'Зарядка',ob3h:'Снимите экран зарядки: в приложении Tesla или в приложении вашей домашней зарядки.',ob4:'Сравнение',ob4h:'Включите «Делиться», чтобы увидеть себя среди других владельцев.',recent_h:'Последние записи',all_entries:'Весь журнал',t_meter:'Счётчик поездки',t_odo:'Пробег',f_meter:'Счётчик (как в машине)',dup:'Такая запись уже есть — пропустил.',need_car_h:'Добавьте свою машину',need_car_p:'Снимите экран машины или приложения Tesla — модель заполнится сама. Записи можно добавлять уже сейчас.',d_photo:'Чтение фото',d_voice:'Микрофон на странице',d_save:'Сохранение',saved_n:'Сохранено: {x}',say_kbd:'Здесь кнопки микрофона нет. Нажмите в поле, затем на микрофон на клавиатуре телефона и говорите — текст впишется сам. Потом нажмите «Готово».',listening:'Слушаю — говорите…',say_btn:'Сказать или написать',say_h:'Скажите или напишите',say_ph:'Например: вчера зарядился на Supercharger, 45 kWh за 160 крон',say_hint:'Можно надиктовать кнопкой «Говорить» или микрофоном на клавиатуре телефона. Claude сам поймёт, куда это записать.',mic:'Говорить',mic_stop:'Стоп',send:'Готово',working:'Claude разбирает…',nothing:'Не нашёл, что сохранить — допишите подробнее.',mic_fail:'Микрофон недоступен — напишите текстом.',title:'Tesla-журнал',sub:'Фотографируйте экраны своей Tesla — зарядки, расход, деньги, батарея. Claude сам читает цифры. Сравнивайте с другими владельцами.',nav_me:'Моя машина',nav_own:'Владельцы',nav_exp:'Уход и опыт',nav_chg:'Зарядки',nav_car:'Настройки машины',
+setup_h:'Сначала ваша машина',setup_p:'Один раз выберите модель и год. Ваши записи видите только вы; в общую статистику попадают только итоги — и только если вы разрешите.',model:'Модель',year:'Год',variant:'Версия',battery:'Батарея',wheels:'Диаметр дисков',tires:'Шины сейчас',country:'Страна',currency:'Валюта',nick:'Ник',nick_hint:'Виден рядом с вашими общими данными и отзывами',share:'Делиться моими итогами в сравнении владельцев',share_ph:'Показывать фото моей машины другим',share_hint:'Без галочки ваши данные видите только вы.',save_car:'Сохранить машину',unknown:'Не знаю',other:'Другое',
+tire_summer:'Летние',tire_winter:'Зимние',tire_all:'Всесезонные',
+add_h:'Добавить фото',add_p:'Выберите, что на снимке, или оставьте «Авто». Claude прочитает цифры, вы проверите и сохраните.',cat_auto:'Авто',cat_charge:'Зарядка',cat_trip:'Расход',cat_cost:'Деньги',cat_battery:'Запас хода / батарея',cat_photo:'Фото машины',
+btn_photo:'Сфотографировать или выбрать',btn_manual:'Ввести вручную',reading:'Claude читает фото…',read_fail:'Не удалось прочитать — заполните вручную',no_ai:'Чтение фото здесь недоступно — заполните вручную',rate:'Слишком много фото сразу — подождите минуту',save:'Сохранить',save_all:'Сохранить все',discard:'Убрать',saved:'Сохранено',autosave:'Сохранять сразу после чтения',attach:'Прикреплять снимок к записи',check_hint:'Проверьте цифры и сохраните',need_val:'Нужна хотя бы одна цифра',drafts_empty:'Добавленные фото появятся здесь как записи для проверки.',
+f_type:'Тип',f_date:'Дата',f_kwh:'kWh',f_cost:'Сумма',f_currency:'Валюта',f_location:'Где',f_soc1:'Заряд с, %',f_soc2:'Заряд до, %',f_km:'Км',f_whkm:'Расход, Wh/km',f_temp:'Снаружи, °C',f_tires:'Шины',f_range:'Запас хода на 100 %, km',f_health:'Здоровье батареи, %',f_odo:'Пробег, km',f_note:'Заметка',
+loc_home:'Дома',loc_sc:'Supercharger',loc_public:'Другая публичная зарядка',t_charge:'Зарядка',t_trip:'Поездка / расход',t_cost:'Деньги',t_battery:'Батарея',t_photo:'Фото',
+s_whkm:'Средний расход',s_c100:'Цена 100 km',s_price:'Цена за kWh',s_cost:'Потрачено',s_kwh:'Заряжено',s_health:'Здоровье батареи',s_range:'Запас на 100 %',s_home:'Заряжено дома',s_km:'Пробег',
+me_h:'Как у вас идёт',private_note:'Ваши записи видите только вы.',shared_on:'Ваши итоги видны в сравнении.',shared_off:'Вы не делитесь — вас нет в сравнении.',edit_car:'Изменить машину',
+ch_month:'Расходы по месяцам',ch_note:'Итог за месяц из «Деньги» заменяет отдельные зарядки этого месяца.',ch_cons:'Расход по записям, Wh/km',ch_split:'Где заряжаетесь',ch_season:'Расход по сезонам, Wh/km',ch_tires:'Расход по шинам, Wh/km',ch_wheels:'Расход по дискам, Wh/km',ch_avg:'среднее',ch_few:'Добавьте хотя бы две записи расхода, чтобы увидеть динамику.',ch_none:'Пока нет данных.',home_l:'Дома',other_l:'В других местах',
+season_w:'Зима',season_m:'Весна / осень',season_s:'Лето',entries_h:'Все записи',photos_h:'Фото машины',empty_me:'Пока нет записей. Сфотографируйте экран зарядки или расхода — Claude сам разберёт.',del:'Удалить',del2:'Точно удалить?',edit:'Изменить',
+own_h:'Сравнение с другими владельцами',own_p:'Только владельцы, которые делятся итогами. Меньше Wh/km — лучше.',all:'Все',avg:'Среднее',best:'Лучший',worst:'Худший',you:'Вы',rank:'ваше место по расходу среди {n} машин',cars_n:'машин',own_empty:'Для этой группы пока нет общих данных.',col_owner:'Владелец',col_car:'Машина',col_n:'Записей',cur_note:'Цены сравниваются только в {c}.',open:'Открыть',close:'Закрыть',
+g_whkm:'Расход, Wh/km',g_price:'Цена за kWh',g_range:'Запас хода на 100 %, km',g_health:'Здоровье батареи, %',
+exp_h:'Опыт владельцев',exp_p:'Выберите тему — внутри советы, цены и отзывы. Добавьте свой опыт: что делали, сколько стоило, нюансы по пунктам.',
+tp_wash:'Мойка и сушка',tp_interior:'Салон и химчистка',tp_protect:'Керамика, плёнка PPF, полировка',tp_tires:'Шины и диски',tp_home:'Зарядка дома',tp_road:'Зарядка в дороге и поездки',tp_winter:'Зима',tp_battery:'Батарея и запас хода',tp_service:'Сервис и ремонт',tp_acc:'Аксессуары',tp_ins:'Страховка и расходы',tp_tricks:'Хитрости и лайфхаки',
+p_add:'Добавить свой опыт',p_title:'Коротко: что делали',p_where:'Где / какой продукт',p_cost:'Сколько стоило',p_rating:'Оценка',p_points:'Нюансы — каждый с новой строки',p_send:'Опубликовать',p_public:'Публикуется под вашим ником, видно всем, у кого есть доступ.',p_empty:'Пока никто не написал — будьте первым.',p_need:'Напишите хотя бы заголовок или один пункт.',
+chg_h:'Где лучше заряжаться',chg_p:'Станции, которые советуют владельцы: реальная мощность, цена, оценка.',c_name:'Название / адрес',c_city:'Город',c_net:'Сеть',c_kw:'Реальная мощность, kW',c_price:'Цена за kWh',c_text:'Отзыв',c_add:'Добавить станцию',c_search:'Поиск по городу или названию',c_empty:'Пока нет станций — добавьте первую.',c_need:'Нужны название и город.',
+st_loading:'Загрузка данных…',st_slow:'Данные пока недоступны — проверьте сеть.',st_nodb:'Войдите в Claude, чтобы сохранять и видеть общие данные.',st_ro:'У вас только просмотр — добавлять данные могут участники с ролью Contributor или Editor.',st_err:'Не сохранилось: ',st_quota:'база заполнена — удалите старые записи.',st_stale:'Не удалось прочитать свежие данные — попробуйте ещё раз.',
+privacy:'Ваши записи приватны. Общие итоги, отзывы, станции и показанные фото видят все, у кого есть доступ к странице — не снимайте адреса и имена.',recalc:'пересчитано из {r} km при {p} %',by:'от',add_h:'Снимите — остальное сделает Claude',how_h:'Как это работает',how1:'Нажмите «Снять».',how2:'Сфотографируйте экран машины или сделайте скриншот приложения Tesla, зарядки или чека.',how3:'Claude сам поймёт, что это, и разложит все цифры по местам.',snap:'Снять',snap_big:'Снять или выбрать фото',snap_car:'Снимите экран машины или приложения Tesla — всё заполнится само',snap_car_hint:'Подойдёт любой экран машины или приложения Tesla, где видны модель, версия или VIN.',snap_post:'Снимите чек или товар — всё заполнится само',snap_chg:'Снимите зарядку или экран приложения — всё заполнится само',filled:'Заполнено автоматически — проверьте и сохраните.',hint_type:'Подсказать, что на фото (не обязательно)',more:'Ещё настройки',manual_or:'или выберите вручную',lang_l:'Язык'},
+uk:{fu_set:"Порівняння з бензином (необов’язково)",fu_l100:"Витрата бензинового авто, л/100 км",fu_price:"Ціна літра бензину",fu_need:"Впишіть витрату й ціну бензину в налаштуваннях авто — побачите економію.",fu_h:"Проти бензинового авто",fu_save1000:"Економія на 1000 км",fu_total:"Економія за весь пробіг (оцінка)",fu_p100:"Бензин на 100 км",fu_e100:"Електрика на 100 км",fu_note:"Оцінка: ваша ціна 100 км на електриці проти авто з витратою {l} л/100 км за ціною {p} за літр.",b_h:"Батарея",b_cap:"Ємність зараз",b_capn:"ємність — оцінка за {n} зарядками: кВт·год ÷ приріст %",b_nocap:"Ємність з’явиться після 2 зарядок, де видно кВт·год і відсотки «з» і «до»",b_hsrc_screen:"здоров’я — з екрана",b_hsrc_cap:"здоров’я = ємність зараз ÷ ємність нової",b_hsrc_range:"здоров’я = запас при 100 % ÷ запас нової",b_hsrc_comm:"здоров’я — порівняння з новими такими ж авто ({n})",b_real:"Реальний запас ходу",b_realnote:"Оцінка: ємність ÷ ваша витрата в цей сезон.",b_avg:"у середньому",b_temp:"Витрата за температурою",tb0:"нижче 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"вище 20 °C",pl_home:"Вдома",pl_sc:"Supercharger",pl_pub:"Публічні",pl_price:"Ціна за кВт·год",pl_n:"Зарядок",nb_h:"Батарея нового авто (необов’язково)",nb_cap:"Корисна ємність нової, кВт·год",nb_r100:"Запас при 100 % у нової, км",nb_how:"Потрібно для здоров’я батареї. Якщо порожньо — порівняємо з новими такими ж авто із загального списку.",ref_h:"Довідка: ємність за EV Database",ref_use:"Підставити",ref_note:"Оцінки EV Database (ev-database.org), не дані Tesla. WLTP — нормативний запас за тестом, а не показники авто.",ref_none:"Для цієї моделі довідки немає — впишіть ємність самі.",dt_h:"Дані",dt_note:"Завантажте свої записи або перенесіть їх в інший застосунок. Фото до копії не входять.",dt_csv:"Таблиця (CSV)",dt_json:"Резервна копія",dt_imp:"Відновити з копії",dt_ok:"Завантажено записів: {n}",dt_bad:"Файл не підійшов — потрібна резервна копія з цього застосунку.",dt_done:"Файл готовий",sc_h:"Запас при 100 % і пробіг",g_cap:"Ємність, кВт·год",tab_home:'Огляд',tab_log:'Журнал',tab_tips:'Поради',tab_add:'Додати',add_title:'Що додати?',add_hint:'Claude сам зрозуміє, що це, і запише куди треба.',ob_h:'Почніть за 4 кроки',ob1:'Авто',ob1h:'Зніміть застосунок Tesla: внизу головного екрана видно модель, пробіг і VIN.',ob2:'Витрата',ob2h:'В авто відкрийте Енергія → Поїздки (Energy → Trips) і зніміть увесь екран.',ob3:'Зарядка',ob3h:'Зніміть екран зарядки: у застосунку Tesla або в застосунку вашої домашньої зарядки.',ob4:'Порівняння',ob4h:'Увімкніть «Ділитися», щоб побачити себе серед інших власників.',recent_h:'Останні записи',all_entries:'Увесь журнал',t_meter:'Лічильник поїздки',t_odo:'Пробіг',f_meter:'Лічильник (як в авто)',dup:'Такий запис уже є — пропустив.',need_car_h:'Додайте своє авто',need_car_p:'Зніміть екран авто або застосунку Tesla — модель заповниться сама. Записи можна додавати вже зараз.',d_photo:'Читання фото',d_voice:'Мікрофон на сторінці',d_save:'Збереження',saved_n:'Збережено: {x}',say_kbd:'Тут кнопки мікрофона немає. Натисніть у поле, потім на мікрофон на клавіатурі телефона й говоріть — текст впишеться сам. Потім натисніть «Готово».',listening:'Слухаю — говоріть…',say_btn:'Сказати або написати',say_h:'Скажіть або напишіть',say_ph:'Наприклад: учора заряджався на Supercharger, 45 kWh за 160 крон',say_hint:'Можна надиктувати кнопкою «Говорити» або мікрофоном на клавіатурі телефона. Claude сам зрозуміє, куди це записати.',mic:'Говорити',mic_stop:'Стоп',send:'Готово',working:'Claude розбирає…',nothing:'Не знайшов, що зберегти — допишіть детальніше.',mic_fail:'Мікрофон недоступний — напишіть текстом.',title:'Tesla-журнал',sub:'Фотографуйте екрани своєї Tesla — зарядки, витрата, гроші, батарея. Claude сам читає цифри. Порівнюйте з іншими власниками.',nav_me:'Моє авто',nav_own:'Власники',nav_exp:'Догляд і досвід',nav_chg:'Зарядки',nav_car:'Налаштування авто',
+setup_h:'Спершу ваше авто',setup_p:'Один раз виберіть модель і рік. Ваші записи бачите лише ви; до загальної статистики потрапляють лише підсумки — і лише якщо ви дозволите.',model:'Модель',year:'Рік',variant:'Версія',battery:'Батарея',wheels:'Діаметр дисків',tires:'Шини зараз',country:'Країна',currency:'Валюта',nick:'Нікнейм',nick_hint:'Видно поруч із вашими спільними даними й відгуками',share:'Ділитися моїми підсумками в порівнянні власників',share_ph:'Показувати фото мого авто іншим',share_hint:'Без позначки ваші дані бачите лише ви.',save_car:'Зберегти авто',unknown:'Не знаю',other:'Інше',
+tire_summer:'Літні',tire_winter:'Зимові',tire_all:'Всесезонні',
+add_h:'Додати фото',add_p:'Виберіть, що на знімку, або залиште «Авто». Claude прочитає цифри, ви перевірите й збережете.',cat_auto:'Авто',cat_charge:'Зарядка',cat_trip:'Витрата',cat_cost:'Гроші',cat_battery:'Запас ходу / батарея',cat_photo:'Фото авто',
+btn_photo:'Сфотографувати або вибрати',btn_manual:'Ввести вручну',reading:'Claude читає фото…',read_fail:'Не вдалося прочитати — заповніть вручну',no_ai:'Читання фото тут недоступне — заповніть вручну',rate:'Забагато фото одразу — зачекайте хвилину',save:'Зберегти',save_all:'Зберегти все',discard:'Прибрати',saved:'Збережено',autosave:'Зберігати одразу після читання',attach:'Прикріплювати знімок до запису',check_hint:'Перевірте цифри й збережіть',need_val:'Потрібна хоча б одна цифра',drafts_empty:'Додані фото з’являться тут як записи для перевірки.',
+f_type:'Тип',f_date:'Дата',f_kwh:'kWh',f_cost:'Сума',f_currency:'Валюта',f_location:'Де',f_soc1:'Заряд з, %',f_soc2:'Заряд до, %',f_km:'Км',f_whkm:'Витрата, Wh/km',f_temp:'Надворі, °C',f_tires:'Шини',f_range:'Запас ходу на 100 %, km',f_health:'Стан батареї, %',f_odo:'Пробіг, km',f_note:'Примітка',
+loc_home:'Вдома',loc_sc:'Supercharger',loc_public:'Інша публічна зарядка',t_charge:'Зарядка',t_trip:'Поїздка / витрата',t_cost:'Гроші',t_battery:'Батарея',t_photo:'Фото',
+s_whkm:'Середня витрата',s_c100:'Ціна 100 km',s_price:'Ціна за kWh',s_cost:'Витрачено',s_kwh:'Заряджено',s_health:'Стан батареї',s_range:'Запас на 100 %',s_home:'Заряджено вдома',s_km:'Пробіг',
+me_h:'Як у вас іде',private_note:'Ваші записи бачите лише ви.',shared_on:'Ваші підсумки видно в порівнянні.',shared_off:'Ви не ділитеся — вас немає в порівнянні.',edit_car:'Змінити авто',
+ch_month:'Витрати по місяцях',ch_note:'Підсумок за місяць із «Гроші» замінює окремі зарядки цього місяця.',ch_cons:'Витрата за записами, Wh/km',ch_split:'Де ви заряджаєтесь',ch_season:'Витрата за сезонами, Wh/km',ch_tires:'Витрата за шинами, Wh/km',ch_wheels:'Витрата за дисками, Wh/km',ch_avg:'середнє',ch_few:'Додайте щонайменше два записи витрати, щоб побачити динаміку.',ch_none:'Даних ще немає.',home_l:'Вдома',other_l:'Деінде',
+season_w:'Зима',season_m:'Весна / осінь',season_s:'Літо',entries_h:'Усі записи',photos_h:'Фото авто',empty_me:'Записів ще немає. Сфотографуйте екран зарядки чи витрати — Claude сам розбере.',del:'Видалити',del2:'Точно видалити?',edit:'Змінити',
+own_h:'Порівняння з іншими власниками',own_p:'Лише власники, які діляться підсумками. Менше Wh/km — краще.',all:'Усі',avg:'Середнє',best:'Найкращий',worst:'Найгірший',you:'Ви',rank:'ваше місце за витратою серед {n} авто',cars_n:'авто',own_empty:'Для цієї групи ще немає спільних даних.',col_owner:'Власник',col_car:'Авто',col_n:'Записів',cur_note:'Ціни порівнюються лише в {c}.',open:'Відкрити',close:'Закрити',
+g_whkm:'Витрата, Wh/km',g_price:'Ціна за kWh',g_range:'Запас ходу на 100 %, km',g_health:'Стан батареї, %',
+exp_h:'Досвід власників',exp_p:'Виберіть тему — всередині поради, ціни й відгуки. Додайте свій досвід: що робили, скільки коштувало, нюанси по пунктах.',
+tp_wash:'Миття і сушіння',tp_interior:'Салон і хімчистка',tp_protect:'Кераміка, плівка PPF, полірування',tp_tires:'Шини й диски',tp_home:'Зарядка вдома',tp_road:'Зарядка в дорозі й поїздки',tp_winter:'Зима',tp_battery:'Батарея й запас ходу',tp_service:'Сервіс і ремонт',tp_acc:'Аксесуари',tp_ins:'Страховка й витрати',tp_tricks:'Хитрощі й лайфхаки',
+p_add:'Додати свій досвід',p_title:'Коротко: що робили',p_where:'Де / який продукт',p_cost:'Скільки коштувало',p_rating:'Оцінка',p_points:'Нюанси — кожен з нового рядка',p_send:'Опублікувати',p_public:'Публікується під вашим нікнеймом, видно всім, хто має доступ.',p_empty:'Ще ніхто не написав — будьте першим.',p_need:'Напишіть хоча б заголовок або один пункт.',
+chg_h:'Де краще заряджатися',chg_p:'Станції, які радять власники: реальна потужність, ціна, оцінка.',c_name:'Назва / адреса',c_city:'Місто',c_net:'Мережа',c_kw:'Реальна потужність, kW',c_price:'Ціна за kWh',c_text:'Відгук',c_add:'Додати станцію',c_search:'Пошук за містом або назвою',c_empty:'Станцій ще немає — додайте першу.',c_need:'Потрібні назва й місто.',
+st_loading:'Завантаження даних…',st_slow:'Дані поки недоступні — перевірте мережу.',st_nodb:'Увійдіть у Claude, щоб зберігати й бачити спільні дані.',st_ro:'У вас лише перегляд — додавати дані можуть учасники з роллю Contributor або Editor.',st_err:'Не збережено: ',st_quota:'база заповнена — видаліть старі записи.',st_stale:'Не вдалося прочитати свіжі дані — спробуйте ще раз.',
+privacy:'Ваші записи приватні. Спільні підсумки, відгуки, станції й показані фото бачать усі, хто має доступ до сторінки — не знімайте адреси й імена.',recalc:'перераховано з {r} km при {p} %',by:'від',add_h:'Зніміть — решту зробить Claude',how_h:'Як це працює',how1:'Натисніть «Зняти».',how2:'Сфотографуйте екран авто або зробіть скриншот застосунку Tesla, зарядки чи чека.',how3:'Claude сам зрозуміє, що це, і розкладе всі цифри по місцях.',snap:'Зняти',snap_big:'Зняти або вибрати фото',snap_car:'Зніміть екран авто або застосунку Tesla — усе заповниться саме',snap_car_hint:'Підійде будь-який екран авто чи застосунку Tesla, де видно модель, версію або VIN.',snap_post:'Зніміть чек або товар — усе заповниться саме',snap_chg:'Зніміть зарядку або екран застосунку — усе заповниться саме',filled:'Заповнено автоматично — перевірте й збережіть.',hint_type:'Підказати, що на фото (не обов’язково)',more:'Інші налаштування',manual_or:'або виберіть вручну',lang_l:'Мова'},
+da:{fu_set:"Sammenlign med benzin (valgfrit)",fu_l100:"Benzinbilens forbrug, l/100 km",fu_price:"Benzinpris pr. liter",fu_need:"Indtast benzinforbrug og -pris under bilens indstillinger for at se besparelsen.",fu_h:"I forhold til en benzinbil",fu_save1000:"Sparet pr. 1.000 km",fu_total:"Sparet på hele kilometertallet (skøn)",fu_p100:"Benzin pr. 100 km",fu_e100:"Strøm pr. 100 km",fu_note:"Skøn: din strømpris pr. 100 km i forhold til en bil, der bruger {l} l/100 km ved {p} pr. liter.",b_h:"Batteri",b_cap:"Kapacitet nu",b_capn:"kapacitet anslået ud fra {n} opladninger: kWh ÷ tilført %",b_nocap:"Kapaciteten vises efter 2 opladninger, hvor kWh og start- og slut-% kan ses",b_hsrc_screen:"sundhed fra skærmen",b_hsrc_cap:"sundhed = kapacitet nu ÷ kapacitet som ny",b_hsrc_range:"sundhed = rækkevidde ved 100 % ÷ rækkevidde som ny",b_hsrc_comm:"sundhed sammenlignet med nye biler som din ({n})",b_real:"Reel rækkevidde",b_realnote:"Skøn: kapacitet ÷ dit forbrug i den sæson.",b_avg:"gennemsnit",b_temp:"Forbrug efter temperatur",tb0:"under 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"over 20 °C",pl_home:"Hjemme",pl_sc:"Supercharger",pl_pub:"Offentlige",pl_price:"Pris pr. kWh",pl_n:"Opladninger",nb_h:"Batteri som nyt (valgfrit)",nb_cap:"Brugbar kapacitet som ny, kWh",nb_r100:"Rækkevidde ved 100 % som ny, km",nb_how:"Bruges til batteriets sundhed. Hvis tomt, sammenligner vi med nye biler som din fra den fælles liste.",ref_h:"Opslag: kapacitet fra EV Database",ref_use:"Brug",ref_note:"Skøn fra EV Database (ev-database.org), ikke Tesla-data. WLTP er testværdien, ikke det bilen viser.",ref_none:"Intet opslag for denne model — indtast kapaciteten selv.",dt_h:"Data",dt_note:"Download dine registreringer eller flyt dem til en anden app. Billeder er ikke med.",dt_csv:"Regneark (CSV)",dt_json:"Sikkerhedskopi",dt_imp:"Gendan fra kopi",dt_ok:"Gendannede registreringer: {n}",dt_bad:"Filen passer ikke — brug en sikkerhedskopi fra denne app.",dt_done:"Filen er klar",sc_h:"Rækkevidde ved 100 % og kilometer",g_cap:"Kapacitet, kWh",tab_home:'Overblik',tab_log:'Log',tab_tips:'Tips',tab_add:'Tilføj',add_title:'Hvad vil du tilføje?',add_hint:'Claude finder selv ud af, hvad det er, og gemmer det det rigtige sted.',ob_h:'Kom i gang i 4 trin',ob1:'Bil',ob1h:'Tag et skærmbillede af Tesla-appen: nederst på hovedskærmen står model, kilometerstand og VIN.',ob2:'Forbrug',ob2h:'Åbn energi-appen i bilen, fanen med ture (Energy → Trips), og fotografér hele skærmen.',ob3:'Opladning',ob3h:'Fotografér en opladning: i Tesla-appen eller i appen til din hjemmelader.',ob4:'Sammenligning',ob4h:'Slå deling til for at se dig selv blandt andre ejere.',recent_h:'Seneste registreringer',all_entries:'Hele loggen',t_meter:'Turtæller',t_odo:'Kilometerstand',f_meter:'Tæller (som i bilen)',dup:'Findes allerede — sprunget over.',need_car_h:'Tilføj din bil',need_car_p:'Fotografér bilens skærm eller Tesla-appen — modellen udfyldes selv. Du kan tilføje registreringer med det samme.',d_photo:'Billedlæsning',d_voice:'Mikrofon på siden',d_save:'Gemning',saved_n:'Gemt: {x}',say_kbd:'Her er der ingen mikrofonknap. Tryk i feltet, derefter på mikrofonen på telefonens tastatur, og tal — teksten skrives selv. Tryk så på »Færdig«.',listening:'Lytter — tal nu …',say_btn:'Sig eller skriv',say_h:'Sig det eller skriv det',say_ph:'F.eks.: ladede på en Supercharger i går, 45 kWh for 160 kr',say_hint:'Indtal med »Tal« eller mikrofonen på telefonens tastatur. Claude finder selv ud af, hvor det hører hjemme.',mic:'Tal',mic_stop:'Stop',send:'Færdig',working:'Claude sorterer det …',nothing:'Fandt intet at gemme — skriv lidt mere.',mic_fail:'Mikrofonen er ikke tilgængelig — skriv i stedet.',title:'Tesla-logbog',sub:'Fotografér din Teslas skærme — opladning, forbrug, penge, batteri. Claude læser tallene. Sammenlign med andre ejere.',nav_me:'Min bil',nav_own:'Ejere',nav_exp:'Pleje og erfaringer',nav_chg:'Ladere',nav_car:'Bilindstillinger',
+setup_h:'Først din bil',setup_p:'Vælg model og årgang én gang. Dine registreringer er private; kun totaler deles — og kun hvis du tillader det.',model:'Model',year:'Årgang',variant:'Version',battery:'Batteri',wheels:'Fælgstørrelse',tires:'Dæk nu',country:'Land',currency:'Valuta',nick:'Kaldenavn',nick_hint:'Vises ved dine delte tal og indlæg',share:'Del mine totaler i sammenligningen',share_ph:'Vis billeder af min bil for andre',share_hint:'Uden flueben er dine data kun synlige for dig.',save_car:'Gem bil',unknown:'Ved ikke',other:'Andet',
+tire_summer:'Sommer',tire_winter:'Vinter',tire_all:'Helårs',
+add_h:'Tilføj billede',add_p:'Vælg hvad det viser, eller lad stå på Auto. Claude læser tallene; du tjekker og gemmer.',cat_auto:'Auto',cat_charge:'Opladning',cat_trip:'Forbrug',cat_cost:'Penge',cat_battery:'Rækkevidde / batteri',cat_photo:'Billede af bilen',
+btn_photo:'Tag eller vælg billeder',btn_manual:'Indtast manuelt',reading:'Claude læser billedet …',read_fail:'Kunne ikke læses — udfyld manuelt',no_ai:'Billedlæsning er ikke tilgængelig her — udfyld manuelt',rate:'For mange billeder på én gang — vent et minut',save:'Gem',save_all:'Gem alle',discard:'Fjern',saved:'Gemt',autosave:'Gem straks efter læsning',attach:'Vedhæft billedet til registreringen',check_hint:'Tjek tallene og gem',need_val:'Tilføj mindst ét tal',drafts_empty:'Billeder, du tilføjer, vises her som registreringer, du kan tjekke.',
+f_type:'Type',f_date:'Dato',f_kwh:'kWh',f_cost:'Beløb',f_currency:'Valuta',f_location:'Sted',f_soc1:'Fra %',f_soc2:'Til %',f_km:'Km',f_whkm:'Forbrug, Wh/km',f_temp:'Udetemp., °C',f_tires:'Dæk',f_range:'Rækkevidde ved 100 %, km',f_health:'Batteritilstand, %',f_odo:'Kilometerstand, km',f_note:'Note',
+loc_home:'Hjemme',loc_sc:'Supercharger',loc_public:'Anden offentlig lader',t_charge:'Opladning',t_trip:'Tur / forbrug',t_cost:'Penge',t_battery:'Batteri',t_photo:'Billede',
+s_whkm:'Gns. forbrug',s_c100:'Pris pr. 100 km',s_price:'Pris pr. kWh',s_cost:'Brugt',s_kwh:'Opladet',s_health:'Batteritilstand',s_range:'Rækkevidde 100 %',s_home:'Opladet hjemme',s_km:'Kørt',
+me_h:'Sådan går det',private_note:'Kun du ser dine registreringer.',shared_on:'Dine totaler vises i sammenligningen.',shared_off:'Du deler ikke — du er ikke med i sammenligningen.',edit_car:'Skift bil',
+ch_month:'Udgifter pr. måned',ch_note:'En månedstotal fra »Penge« erstatter månedens enkelte opladninger.',ch_cons:'Forbrug pr. registrering, Wh/km',ch_split:'Hvor du lader',ch_season:'Forbrug pr. årstid, Wh/km',ch_tires:'Forbrug pr. dæktype, Wh/km',ch_wheels:'Forbrug pr. fælgstørrelse, Wh/km',ch_avg:'gennemsnit',ch_few:'Tilføj mindst to forbrugsregistreringer for at se udviklingen.',ch_none:'Ingen data endnu.',home_l:'Hjemme',other_l:'Andre steder',
+season_w:'Vinter',season_m:'Forår / efterår',season_s:'Sommer',entries_h:'Alle registreringer',photos_h:'Billeder af bilen',empty_me:'Ingen registreringer endnu. Fotografér en opladning eller dit forbrug — Claude klarer resten.',del:'Slet',del2:'Slet — sikker?',edit:'Ret',
+own_h:'Sammenlign med andre ejere',own_p:'Kun ejere, der deler deres totaler. Lavere Wh/km er bedre.',all:'Alle',avg:'Gennemsnit',best:'Bedst',worst:'Dårligst',you:'Dig',rank:'din placering på forbrug blandt {n} biler',cars_n:'biler',own_empty:'Ingen delte data for denne gruppe endnu.',col_owner:'Ejer',col_car:'Bil',col_n:'Reg.',cur_note:'Priser sammenlignes kun i {c}.',open:'Åbn',close:'Luk',
+g_whkm:'Forbrug, Wh/km',g_price:'Pris pr. kWh',g_range:'Rækkevidde ved 100 %, km',g_health:'Batteritilstand, %',
+exp_h:'Ejernes erfaringer',exp_p:'Vælg et emne: råd, priser og anmeldelser fra ejere. Tilføj din egen — hvad du gjorde, hvad det kostede, detaljerne punkt for punkt.',
+tp_wash:'Vask og tørring',tp_interior:'Kabine og rengøring',tp_protect:'Keramisk coating, PPF og polering',tp_tires:'Dæk og fælge',tp_home:'Opladning hjemme',tp_road:'Opladning på farten og ture',tp_winter:'Vinter',tp_battery:'Batteri og rækkevidde',tp_service:'Service og reparation',tp_acc:'Tilbehør',tp_ins:'Forsikring og udgifter',tp_tricks:'Tips og tricks',
+p_add:'Tilføj din erfaring',p_title:'Kort: hvad du gjorde',p_where:'Hvor / hvilket produkt',p_cost:'Hvad det kostede',p_rating:'Vurdering',p_points:'Detaljer — én pr. linje',p_send:'Udgiv',p_public:'Udgives under dit kaldenavn og kan ses af alle med adgang.',p_empty:'Ingen har skrevet endnu — vær den første.',p_need:'Skriv mindst en overskrift eller ét punkt.',
+chg_h:'Hvor du bedst lader',chg_p:'Ladere, som ejere anbefaler: reel effekt, pris og vurdering.',c_name:'Navn / adresse',c_city:'By',c_net:'Netværk',c_kw:'Reel effekt, kW',c_price:'Pris pr. kWh',c_text:'Anmeldelse',c_add:'Tilføj lader',c_search:'Søg på by eller navn',c_empty:'Ingen ladere endnu — tilføj den første.',c_need:'Navn og by skal udfyldes.',
+st_loading:'Henter data …',st_slow:'Data kan ikke hentes endnu — tjek forbindelsen.',st_nodb:'Log ind på Claude for at gemme og se fælles data.',st_ro:'Du har kun læseadgang — for at tilføje data skal du have rollen Contributor eller Editor på siden.',st_err:'Ikke gemt: ',st_quota:'databasen er fuld — slet gamle registreringer.',st_stale:'Kunne ikke hente de nyeste data — prøv igen.',
+privacy:'Dine registreringer er private. Delte totaler, indlæg, ladere og viste billeder kan ses af alle med adgang til siden — fotografér ikke adresser eller navne.',recalc:'omregnet fra {r} km ved {p} %',by:'af',add_h:'Tag et billede — Claude klarer resten',how_h:'Sådan virker det',how1:'Tryk på »Fotografér«.',how2:'Fotografér bilens skærm, eller tag et skærmbillede af Tesla-appen, en lade-app eller en kvittering.',how3:'Claude finder selv ud af, hvad det er, og sætter alle tal det rigtige sted.',snap:'Fotografér',snap_big:'Fotografér eller vælg billede',snap_car:'Fotografér bilens skærm eller Tesla-appen — så udfyldes det af sig selv',snap_car_hint:'Enhver skærm i bilen eller Tesla-appen, der viser model, version eller stelnummer (VIN), kan bruges.',snap_post:'Fotografér kvitteringen eller produktet — så udfyldes det af sig selv',snap_chg:'Fotografér laderen eller lade-appen — så udfyldes det af sig selv',filled:'Udfyldt automatisk — tjek og gem.',hint_type:'Fortæl Claude, hvad billedet viser (valgfrit)',more:'Flere indstillinger',manual_or:'eller vælg manuelt',lang_l:'Sprog'},
+sv:{fu_set:"Jämför med bensin (valfritt)",fu_l100:"Bensinbilens förbrukning, l/100 km",fu_price:"Bensinpris per liter",fu_need:"Ange bensinförbrukning och pris i bilens inställningar för att se besparingen.",fu_h:"Jämfört med en bensinbil",fu_save1000:"Sparat per 1 000 km",fu_total:"Sparat på hela mätarställningen (uppskattning)",fu_p100:"Bensin per 100 km",fu_e100:"El per 100 km",fu_note:"Uppskattning: din elkostnad per 100 km jämfört med en bil som drar {l} l/100 km till {p} per liter.",b_h:"Batteri",b_cap:"Kapacitet nu",b_capn:"kapacitet uppskattad från {n} laddningar: kWh ÷ tillförd %",b_nocap:"Kapaciteten visas efter 2 laddningar där kWh och start- och slut-% syns",b_hsrc_screen:"hälsa från skärmen",b_hsrc_cap:"hälsa = kapacitet nu ÷ kapacitet som ny",b_hsrc_range:"hälsa = räckvidd vid 100 % ÷ räckvidd som ny",b_hsrc_comm:"hälsa jämfört med nya bilar som din ({n})",b_real:"Verklig räckvidd",b_realnote:"Uppskattning: kapacitet ÷ din förbrukning den säsongen.",b_avg:"genomsnitt",b_temp:"Förbrukning efter temperatur",tb0:"under 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"över 20 °C",pl_home:"Hemma",pl_sc:"Supercharger",pl_pub:"Publika",pl_price:"Pris per kWh",pl_n:"Laddningar",nb_h:"Batteri som ny (valfritt)",nb_cap:"Användbar kapacitet som ny, kWh",nb_r100:"Räckvidd vid 100 % som ny, km",nb_how:"Används för batterihälsa. Om tomt jämför vi med nya bilar som din i den delade listan.",ref_h:"Referens: kapacitet från EV Database",ref_use:"Använd",ref_note:"Uppskattningar från EV Database (ev-database.org), inte Tesla-data. WLTP är testvärdet, inte det bilen visar.",ref_none:"Ingen referens för den här modellen — ange kapaciteten själv.",dt_h:"Data",dt_note:"Ladda ned dina poster eller flytta dem till en annan app. Bilder ingår inte.",dt_csv:"Kalkylblad (CSV)",dt_json:"Säkerhetskopia",dt_imp:"Återställ från kopia",dt_ok:"Återställda poster: {n}",dt_bad:"Filen passar inte — använd en säkerhetskopia från den här appen.",dt_done:"Filen är klar",sc_h:"Räckvidd vid 100 % och mätarställning",g_cap:"Kapacitet, kWh",tab_home:'Översikt',tab_log:'Logg',tab_tips:'Tips',tab_add:'Lägg till',add_title:'Vad vill du lägga till?',add_hint:'Claude listar själv ut vad det är och sparar det på rätt ställe.',ob_h:'Kom igång i 4 steg',ob1:'Bil',ob1h:'Ta en skärmbild av Tesla-appen: längst ned på huvudskärmen syns modell, mätarställning och VIN.',ob2:'Förbrukning',ob2h:'Öppna energiappen i bilen, fliken med resor (Energy → Trips), och fota hela skärmen.',ob3:'Laddning',ob3h:'Fota en laddning: i Tesla-appen eller i appen för din hemmaladdare.',ob4:'Jämförelse',ob4h:'Slå på delning för att se dig bland andra ägare.',recent_h:'Senaste poster',all_entries:'Hela loggen',t_meter:'Trippmätare',t_odo:'Mätarställning',f_meter:'Mätare (som i bilen)',dup:'Finns redan — hoppade över.',need_car_h:'Lägg till din bil',need_car_p:'Fota bilens skärm eller Tesla-appen — modellen fylls i av sig själv. Du kan lägga till poster direkt.',d_photo:'Bildläsning',d_voice:'Mikrofon på sidan',d_save:'Sparande',saved_n:'Sparat: {x}',say_kbd:'Här finns ingen mikrofonknapp. Tryck i rutan, sedan på mikrofonen på telefonens tangentbord, och prata — texten skrivs av sig själv. Tryck sedan på ”Klar”.',listening:'Lyssnar — prata nu …',say_btn:'Säg eller skriv',say_h:'Säg det eller skriv det',say_ph:'T.ex.: laddade på en Supercharger i går, 45 kWh för 160 kr',say_hint:'Diktera med ”Tala” eller mikrofonen på telefonens tangentbord. Claude listar ut var det hör hemma.',mic:'Tala',mic_stop:'Stopp',send:'Klar',working:'Claude sorterar …',nothing:'Hittade inget att spara — skriv lite mer.',mic_fail:'Mikrofonen är inte tillgänglig — skriv i stället.',title:'Tesla-loggbok',sub:'Fotografera din Teslas skärmar — laddning, förbrukning, pengar, batteri. Claude läser siffrorna. Jämför med andra ägare.',nav_me:'Min bil',nav_own:'Ägare',nav_exp:'Skötsel och erfarenheter',nav_chg:'Laddare',nav_car:'Bilinställningar',
+setup_h:'Först din bil',setup_p:'Välj modell och årsmodell en gång. Dina poster är privata; bara summor delas — och bara om du tillåter det.',model:'Modell',year:'Årsmodell',variant:'Version',battery:'Batteri',wheels:'Fälgstorlek',tires:'Däck nu',country:'Land',currency:'Valuta',nick:'Smeknamn',nick_hint:'Visas vid dina delade siffror och inlägg',share:'Dela mina summor i jämförelsen',share_ph:'Visa bilder på min bil för andra',share_hint:'Utan bock ser bara du dina data.',save_car:'Spara bil',unknown:'Vet inte',other:'Annat',
+tire_summer:'Sommar',tire_winter:'Vinter',tire_all:'Helårs',cat_auto:'Auto',cat_charge:'Laddning',cat_trip:'Förbrukning',cat_cost:'Pengar',cat_battery:'Räckvidd / batteri',cat_photo:'Bild på bilen',
+btn_manual:'Fyll i för hand',reading:'Claude läser bilden …',read_fail:'Kunde inte läsas — fyll i för hand',no_ai:'Bildläsning är inte tillgänglig här — fyll i för hand',rate:'För många bilder på en gång — vänta en minut',save:'Spara',save_all:'Spara alla',discard:'Ta bort',saved:'Sparat',autosave:'Spara direkt efter läsning',attach:'Bifoga bilden till posten',check_hint:'Kontrollera siffrorna och spara',need_val:'Lägg till minst en siffra',drafts_empty:'Bilder du lägger till visas här.',
+f_type:'Typ',f_date:'Datum',f_kwh:'kWh',f_cost:'Belopp',f_currency:'Valuta',f_location:'Var',f_soc1:'Från %',f_soc2:'Till %',f_km:'Km',f_whkm:'Förbrukning, Wh/km',f_temp:'Ute, °C',f_tires:'Däck',f_range:'Räckvidd vid 100 %, km',f_health:'Batterihälsa, %',f_odo:'Mätarställning, km',f_note:'Anteckning',
+loc_home:'Hemma',loc_sc:'Supercharger',loc_public:'Annan publik laddare',t_charge:'Laddning',t_trip:'Resa / förbrukning',t_cost:'Pengar',t_battery:'Batteri',t_photo:'Bild',
+s_whkm:'Snittförbrukning',s_c100:'Kostnad per 100 km',s_price:'Pris per kWh',s_cost:'Spenderat',s_kwh:'Laddat',s_health:'Batterihälsa',s_range:'Räckvidd 100 %',s_home:'Laddat hemma',s_km:'Körd sträcka',
+me_h:'Så går det',private_note:'Bara du ser dina poster.',shared_on:'Dina summor syns i jämförelsen.',shared_off:'Du delar inte — du är inte med i jämförelsen.',edit_car:'Ändra bil',
+ch_month:'Utgifter per månad',ch_note:'En månadssumma från ”Pengar” ersätter månadens enskilda laddningar.',ch_cons:'Förbrukning per post, Wh/km',ch_split:'Var du laddar',ch_season:'Förbrukning per årstid, Wh/km',ch_tires:'Förbrukning per däcktyp, Wh/km',ch_wheels:'Förbrukning per fälgstorlek, Wh/km',ch_avg:'snitt',ch_few:'Lägg till minst två förbrukningsposter för att se utvecklingen.',ch_none:'Inga data än.',home_l:'Hemma',other_l:'Annanstans',
+season_w:'Vinter',season_m:'Vår / höst',season_s:'Sommar',entries_h:'Alla poster',photos_h:'Bilder på bilen',empty_me:'Inga poster än. Fotografera en laddnings- eller förbrukningsskärm — Claude ordnar resten.',del:'Radera',del2:'Radera säkert?',edit:'Ändra',
+own_h:'Jämför med andra ägare',own_p:'Bara ägare som delar sina summor. Lägre Wh/km är bättre.',all:'Alla',avg:'Snitt',best:'Bäst',worst:'Sämst',you:'Du',rank:'din plats på förbrukning bland {n} bilar',cars_n:'bilar',own_empty:'Inga delade data för den här gruppen än.',col_owner:'Ägare',col_car:'Bil',col_n:'Poster',cur_note:'Priser jämförs bara i {c}.',open:'Öppna',close:'Stäng',
+g_whkm:'Förbrukning, Wh/km',g_price:'Pris per kWh',g_range:'Räckvidd vid 100 %, km',g_health:'Batterihälsa, %',
+exp_h:'Ägarnas erfarenheter',exp_p:'Välj ett ämne: råd, priser och omdömen från ägare. Lägg till din egen — vad du gjorde, vad det kostade, detaljerna punkt för punkt.',
+tp_wash:'Tvätt och torkning',tp_interior:'Interiör och rengöring',tp_protect:'Keramisk beläggning, PPF och polering',tp_tires:'Däck och fälgar',tp_home:'Laddning hemma',tp_road:'Laddning på resan',tp_winter:'Vinter',tp_battery:'Batteri och räckvidd',tp_service:'Service och reparation',tp_acc:'Tillbehör',tp_ins:'Försäkring och kostnader',tp_tricks:'Tips och knep',
+p_add:'Lägg till din erfarenhet',p_title:'Kort: vad du gjorde',p_where:'Var / vilken produkt',p_cost:'Vad det kostade',p_rating:'Betyg',p_points:'Detaljer — en per rad',p_send:'Publicera',p_public:'Publiceras under ditt smeknamn och syns för alla med åtkomst.',p_empty:'Ingen har skrivit än — bli först.',p_need:'Skriv minst en rubrik eller en punkt.',
+chg_h:'Var du bäst laddar',chg_p:'Laddare som ägare rekommenderar: verklig effekt, pris och betyg.',c_name:'Namn / adress',c_city:'Stad',c_net:'Nätverk',c_kw:'Verklig effekt, kW',c_price:'Pris per kWh',c_text:'Omdöme',c_add:'Lägg till laddare',c_search:'Sök på stad eller namn',c_empty:'Inga laddare än — lägg till den första.',c_need:'Namn och stad behövs.',
+st_loading:'Hämtar data …',st_slow:'Data kan inte nås än — kontrollera anslutningen.',st_nodb:'Logga in i Claude för att spara och se delade data.',st_ro:'Du kan bara titta — för att lägga till data krävs rollen Contributor eller Editor på sidan.',st_err:'Inte sparat: ',st_quota:'databasen är full — radera gamla poster.',st_stale:'Kunde inte läsa senaste data — försök igen.',
+privacy:'Dina poster är privata. Delade summor, inlägg, laddare och visade bilder syns för alla med åtkomst till sidan — fotografera inte adresser eller namn.',recalc:'omräknat från {r} km vid {p} %',by:'av',
+add_h:'Ta en bild — Claude gör resten',how_h:'Så fungerar det',how1:'Tryck på ”Fota”.',how2:'Fotografera bilens skärm eller ta en skärmbild av Tesla-appen, en laddapp eller ett kvitto.',how3:'Claude listar själv ut vad det är och lägger varje siffra på rätt plats.',snap:'Fota',snap_big:'Fota eller välj bild',snap_car:'Fota bilens skärm eller Tesla-appen — det fylls i av sig självt',snap_car_hint:'Alla skärmar i bilen eller Tesla-appen som visar modell, version eller VIN fungerar.',snap_post:'Fota kvittot eller produkten — det fylls i av sig självt',snap_chg:'Fota laddaren eller laddappen — det fylls i av sig självt',filled:'Ifyllt automatiskt — kontrollera och spara.',hint_type:'Berätta för Claude vad bilden visar (valfritt)',more:'Fler inställningar',manual_or:'eller välj för hand',lang_l:'Språk'},
+nb:{fu_set:"Sammenlign med bensin (valgfritt)",fu_l100:"Bensinbilens forbruk, l/100 km",fu_price:"Bensinpris per liter",fu_need:"Skriv inn bensinforbruk og pris i bilens innstillinger for å se besparelsen.",fu_h:"Sammenlignet med en bensinbil",fu_save1000:"Spart per 1 000 km",fu_total:"Spart på hele kilometerstanden (anslag)",fu_p100:"Bensin per 100 km",fu_e100:"Strøm per 100 km",fu_note:"Anslag: din strømkostnad per 100 km sammenlignet med en bil som bruker {l} l/100 km til {p} per liter.",b_h:"Batteri",b_cap:"Kapasitet nå",b_capn:"kapasitet anslått fra {n} ladinger: kWh ÷ tilført %",b_nocap:"Kapasiteten vises etter 2 ladinger der kWh og start- og slutt-% vises",b_hsrc_screen:"helse fra skjermen",b_hsrc_cap:"helse = kapasitet nå ÷ kapasitet som ny",b_hsrc_range:"helse = rekkevidde ved 100 % ÷ rekkevidde som ny",b_hsrc_comm:"helse sammenlignet med nye biler som din ({n})",b_real:"Reell rekkevidde",b_realnote:"Anslag: kapasitet ÷ ditt forbruk i den sesongen.",b_avg:"gjennomsnitt",b_temp:"Forbruk etter temperatur",tb0:"under 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"over 20 °C",pl_home:"Hjemme",pl_sc:"Supercharger",pl_pub:"Offentlige",pl_price:"Pris per kWh",pl_n:"Ladinger",nb_h:"Batteri som ny (valgfritt)",nb_cap:"Brukbar kapasitet som ny, kWh",nb_r100:"Rekkevidde ved 100 % som ny, km",nb_how:"Brukes til batterihelse. Hvis tomt, sammenligner vi med nye biler som din fra den delte listen.",ref_h:"Oppslag: kapasitet fra EV Database",ref_use:"Bruk",ref_note:"Anslag fra EV Database (ev-database.org), ikke Tesla-data. WLTP er testverdien, ikke det bilen viser.",ref_none:"Ingen oppslag for denne modellen — skriv inn kapasiteten selv.",dt_h:"Data",dt_note:"Last ned registreringene dine eller flytt dem til en annen app. Bilder er ikke med.",dt_csv:"Regneark (CSV)",dt_json:"Sikkerhetskopi",dt_imp:"Gjenopprett fra kopi",dt_ok:"Gjenopprettede registreringer: {n}",dt_bad:"Filen passer ikke — bruk en sikkerhetskopi fra denne appen.",dt_done:"Filen er klar",sc_h:"Rekkevidde ved 100 % og kilometerstand",g_cap:"Kapasitet, kWh",tab_home:'Oversikt',tab_log:'Logg',tab_tips:'Tips',tab_add:'Legg til',add_title:'Hva vil du legge til?',add_hint:'Claude finner selv ut hva det er og lagrer det på riktig sted.',ob_h:'Kom i gang i 4 steg',ob1:'Bil',ob1h:'Ta skjermbilde av Tesla-appen: nederst på hovedskjermen står modell, kilometerstand og VIN.',ob2:'Forbruk',ob2h:'Åpne energiappen i bilen, fanen med turer (Energy → Trips), og ta bilde av hele skjermen.',ob3:'Lading',ob3h:'Ta bilde av en lading: i Tesla-appen eller i appen til hjemmeladeren din.',ob4:'Sammenligning',ob4h:'Slå på deling for å se deg selv blant andre eiere.',recent_h:'Siste registreringer',all_entries:'Hele loggen',t_meter:'Turteller',t_odo:'Kilometerstand',f_meter:'Teller (som i bilen)',dup:'Finnes allerede — hoppet over.',need_car_h:'Legg til bilen din',need_car_p:'Ta bilde av skjermen i bilen eller Tesla-appen — modellen fylles inn av seg selv. Du kan legge til registreringer med en gang.',d_photo:'Bildelesing',d_voice:'Mikrofon på siden',d_save:'Lagring',saved_n:'Lagret: {x}',say_kbd:'Her er det ingen mikrofonknapp. Trykk i feltet, deretter på mikrofonen på telefonens tastatur, og snakk — teksten skrives av seg selv. Trykk så «Ferdig».',listening:'Lytter — snakk nå …',say_btn:'Si eller skriv',say_h:'Si det eller skriv det',say_ph:'F.eks.: ladet på en Supercharger i går, 45 kWh for 160 kr',say_hint:'Dikter med «Snakk» eller mikrofonen på telefonens tastatur. Claude finner ut hvor det hører hjemme.',mic:'Snakk',mic_stop:'Stopp',send:'Ferdig',working:'Claude sorterer …',nothing:'Fant ingenting å lagre — skriv litt mer.',mic_fail:'Mikrofonen er ikke tilgjengelig — skriv i stedet.',title:'Tesla-loggbok',sub:'Ta bilder av skjermene i Teslaen din — lading, forbruk, penger, batteri. Claude leser tallene. Sammenlign med andre eiere.',nav_me:'Min bil',nav_own:'Eiere',nav_exp:'Stell og erfaringer',nav_chg:'Ladere',nav_car:'Bilinnstillinger',
+setup_h:'Først bilen din',setup_p:'Velg modell og årsmodell én gang. Registreringene dine er private; bare summer deles — og bare hvis du tillater det.',model:'Modell',year:'Årsmodell',variant:'Versjon',battery:'Batteri',wheels:'Felgstørrelse',tires:'Dekk nå',country:'Land',currency:'Valuta',nick:'Kallenavn',nick_hint:'Vises ved de delte tallene og innleggene dine',share:'Del summene mine i sammenligningen',share_ph:'Vis bilder av bilen min for andre',share_hint:'Uten hake ser bare du dataene dine.',save_car:'Lagre bil',unknown:'Vet ikke',other:'Annet',
+tire_summer:'Sommer',tire_winter:'Vinter',tire_all:'Helårs',cat_auto:'Auto',cat_charge:'Lading',cat_trip:'Forbruk',cat_cost:'Penger',cat_battery:'Rekkevidde / batteri',cat_photo:'Bilde av bilen',
+btn_manual:'Fyll inn for hånd',reading:'Claude leser bildet …',read_fail:'Kunne ikke leses — fyll inn for hånd',no_ai:'Bildelesing er ikke tilgjengelig her — fyll inn for hånd',rate:'For mange bilder på én gang — vent et minutt',save:'Lagre',save_all:'Lagre alle',discard:'Fjern',saved:'Lagret',autosave:'Lagre rett etter lesing',attach:'Legg ved bildet i registreringen',check_hint:'Sjekk tallene og lagre',need_val:'Legg til minst ett tall',drafts_empty:'Bilder du legger til, vises her.',
+f_type:'Type',f_date:'Dato',f_kwh:'kWh',f_cost:'Beløp',f_currency:'Valuta',f_location:'Hvor',f_soc1:'Fra %',f_soc2:'Til %',f_km:'Km',f_whkm:'Forbruk, Wh/km',f_temp:'Ute, °C',f_tires:'Dekk',f_range:'Rekkevidde ved 100 %, km',f_health:'Batterihelse, %',f_odo:'Kilometerstand, km',f_note:'Notat',
+loc_home:'Hjemme',loc_sc:'Supercharger',loc_public:'Annen offentlig lader',t_charge:'Lading',t_trip:'Tur / forbruk',t_cost:'Penger',t_battery:'Batteri',t_photo:'Bilde',
+s_whkm:'Snittforbruk',s_c100:'Pris per 100 km',s_price:'Pris per kWh',s_cost:'Brukt',s_kwh:'Ladet',s_health:'Batterihelse',s_range:'Rekkevidde 100 %',s_home:'Ladet hjemme',s_km:'Kjørt',
+me_h:'Slik går det',private_note:'Bare du ser registreringene dine.',shared_on:'Summene dine vises i sammenligningen.',shared_off:'Du deler ikke — du er ikke med i sammenligningen.',edit_car:'Endre bil',
+ch_month:'Utgifter per måned',ch_note:'En månedssum fra «Penger» erstatter månedens enkeltladinger.',ch_cons:'Forbruk per registrering, Wh/km',ch_split:'Hvor du lader',ch_season:'Forbruk per årstid, Wh/km',ch_tires:'Forbruk per dekktype, Wh/km',ch_wheels:'Forbruk per felgstørrelse, Wh/km',ch_avg:'snitt',ch_few:'Legg til minst to forbruksregistreringer for å se utviklingen.',ch_none:'Ingen data ennå.',home_l:'Hjemme',other_l:'Andre steder',
+season_w:'Vinter',season_m:'Vår / høst',season_s:'Sommer',entries_h:'Alle registreringer',photos_h:'Bilder av bilen',empty_me:'Ingen registreringer ennå. Ta bilde av en lade- eller forbruksskjerm — Claude ordner resten.',del:'Slett',del2:'Slette sikkert?',edit:'Endre',
+own_h:'Sammenlign med andre eiere',own_p:'Bare eiere som deler summene sine. Lavere Wh/km er bedre.',all:'Alle',avg:'Snitt',best:'Best',worst:'Dårligst',you:'Du',rank:'din plass på forbruk blant {n} biler',cars_n:'biler',own_empty:'Ingen delte data for denne gruppen ennå.',col_owner:'Eier',col_car:'Bil',col_n:'Reg.',cur_note:'Priser sammenlignes bare i {c}.',open:'Åpne',close:'Lukk',
+g_whkm:'Forbruk, Wh/km',g_price:'Pris per kWh',g_range:'Rekkevidde ved 100 %, km',g_health:'Batterihelse, %',
+exp_h:'Eiernes erfaringer',exp_p:'Velg et tema: råd, priser og vurderinger fra eiere. Legg til din egen — hva du gjorde, hva det kostet, detaljene punkt for punkt.',
+tp_wash:'Vask og tørking',tp_interior:'Interiør og rengjøring',tp_protect:'Keramisk belegg, PPF og polering',tp_tires:'Dekk og felger',tp_home:'Lading hjemme',tp_road:'Lading på tur',tp_winter:'Vinter',tp_battery:'Batteri og rekkevidde',tp_service:'Service og reparasjon',tp_acc:'Tilbehør',tp_ins:'Forsikring og kostnader',tp_tricks:'Tips og triks',
+p_add:'Legg til din erfaring',p_title:'Kort: hva du gjorde',p_where:'Hvor / hvilket produkt',p_cost:'Hva det kostet',p_rating:'Vurdering',p_points:'Detaljer — én per linje',p_send:'Publiser',p_public:'Publiseres under kallenavnet ditt og vises for alle med tilgang.',p_empty:'Ingen har skrevet ennå — bli den første.',p_need:'Skriv minst en overskrift eller ett punkt.',
+chg_h:'Hvor du lader best',chg_p:'Ladere som eiere anbefaler: reell effekt, pris og vurdering.',c_name:'Navn / adresse',c_city:'By',c_net:'Nettverk',c_kw:'Reell effekt, kW',c_price:'Pris per kWh',c_text:'Vurdering',c_add:'Legg til lader',c_search:'Søk på by eller navn',c_empty:'Ingen ladere ennå — legg til den første.',c_need:'Navn og by må fylles inn.',
+st_loading:'Henter data …',st_slow:'Data kan ikke hentes ennå — sjekk tilkoblingen.',st_nodb:'Logg inn i Claude for å lagre og se delte data.',st_ro:'Du kan bare se — for å legge til data trenger du rollen Contributor eller Editor på siden.',st_err:'Ikke lagret: ',st_quota:'databasen er full — slett gamle registreringer.',st_stale:'Kunne ikke hente de nyeste dataene — prøv igjen.',
+privacy:'Registreringene dine er private. Delte summer, innlegg, ladere og viste bilder vises for alle med tilgang til siden — ikke ta bilde av adresser eller navn.',recalc:'regnet om fra {r} km ved {p} %',by:'av',
+add_h:'Ta et bilde — Claude gjør resten',how_h:'Slik fungerer det',how1:'Trykk «Ta bilde».',how2:'Ta bilde av skjermen i bilen, eller ta skjermbilde av Tesla-appen, en lade-app eller en kvittering.',how3:'Claude finner selv ut hva det er og legger hvert tall på riktig plass.',snap:'Ta bilde',snap_big:'Ta bilde eller velg bilde',snap_car:'Ta bilde av skjermen i bilen eller Tesla-appen — så fylles det inn av seg selv',snap_car_hint:'Alle skjermer i bilen eller Tesla-appen som viser modell, versjon eller VIN, fungerer.',snap_post:'Ta bilde av kvitteringen eller produktet — så fylles det inn av seg selv',snap_chg:'Ta bilde av laderen eller lade-appen — så fylles det inn av seg selv',filled:'Fylt inn automatisk — sjekk og lagre.',hint_type:'Fortell Claude hva bildet viser (valgfritt)',more:'Flere innstillinger',manual_or:'eller velg for hånd',lang_l:'Språk'},
+de:{fu_set:"Vergleich mit Benzin (optional)",fu_l100:"Verbrauch des Benziners, l/100 km",fu_price:"Benzinpreis pro Liter",fu_need:"Trage Benzinverbrauch und -preis in den Fahrzeugeinstellungen ein, um die Ersparnis zu sehen.",fu_h:"Im Vergleich zum Benziner",fu_save1000:"Gespart pro 1.000 km",fu_total:"Gespart über den ganzen Kilometerstand (Schätzung)",fu_p100:"Benzin pro 100 km",fu_e100:"Strom pro 100 km",fu_note:"Schätzung: deine Stromkosten pro 100 km im Vergleich zu einem Auto mit {l} l/100 km bei {p} pro Liter.",b_h:"Akku",b_cap:"Kapazität jetzt",b_capn:"Kapazität geschätzt aus {n} Ladungen: kWh ÷ geladene %",b_nocap:"Die Kapazität erscheint nach 2 Ladungen, auf denen kWh sowie Start- und End-% zu sehen sind",b_hsrc_screen:"Zustand vom Bildschirm",b_hsrc_cap:"Zustand = Kapazität jetzt ÷ Kapazität neu",b_hsrc_range:"Zustand = Reichweite bei 100 % ÷ Reichweite neu",b_hsrc_comm:"Zustand im Vergleich zu neuen Autos wie deinem ({n})",b_real:"Reale Reichweite",b_realnote:"Schätzung: Kapazität ÷ dein Verbrauch in dieser Saison.",b_avg:"Durchschnitt",b_temp:"Verbrauch nach Temperatur",tb0:"unter 0 °C",tb1:"0–10 °C",tb2:"10–20 °C",tb3:"über 20 °C",pl_home:"Zuhause",pl_sc:"Supercharger",pl_pub:"Öffentlich",pl_price:"Preis pro kWh",pl_n:"Ladungen",nb_h:"Akku im Neuzustand (optional)",nb_cap:"Nutzbare Kapazität neu, kWh",nb_r100:"Reichweite bei 100 % neu, km",nb_how:"Wird für den Akkuzustand genutzt. Wenn leer, vergleichen wir mit neuen Autos wie deinem aus der geteilten Liste.",ref_h:"Referenz: Kapazität laut EV Database",ref_use:"Übernehmen",ref_note:"Schätzungen von EV Database (ev-database.org), keine Tesla-Daten. WLTP ist der Prüfwert, nicht die Anzeige im Auto.",ref_none:"Keine Referenz für dieses Modell — trage die Kapazität selbst ein.",dt_h:"Daten",dt_note:"Lade deine Einträge herunter oder übertrage sie in eine andere App. Fotos sind nicht enthalten.",dt_csv:"Tabelle (CSV)",dt_json:"Sicherung",dt_imp:"Aus Sicherung wiederherstellen",dt_ok:"Wiederhergestellte Einträge: {n}",dt_bad:"Die Datei passt nicht — nutze eine Sicherung aus dieser App.",dt_done:"Datei bereit",sc_h:"Reichweite bei 100 % und Kilometerstand",g_cap:"Kapazität, kWh",tab_home:'Übersicht',tab_log:'Verlauf',tab_tips:'Tipps',tab_add:'Hinzufügen',add_title:'Was möchtest du hinzufügen?',add_hint:'Claude erkennt selbst, was es ist, und speichert es an der richtigen Stelle.',ob_h:'In 4 Schritten starten',ob1:'Auto',ob1h:'Screenshot der Tesla-App: unten auf dem Hauptbildschirm stehen Modell, Kilometerstand und FIN.',ob2:'Verbrauch',ob2h:'Öffne im Auto die Energie-App, Reiter Fahrten (Energy → Trips), und fotografiere den ganzen Bildschirm.',ob3:'Laden',ob3h:'Fotografiere einen Ladevorgang: in der Tesla-App oder in der App deiner Wallbox.',ob4:'Vergleich',ob4h:'Schalte das Teilen ein, um dich mit anderen Besitzern zu vergleichen.',recent_h:'Letzte Einträge',all_entries:'Alle Einträge',t_meter:'Fahrtenzähler',t_odo:'Kilometerstand',f_meter:'Zähler (wie im Auto)',dup:'Schon gespeichert — übersprungen.',need_car_h:'Füge dein Auto hinzu',need_car_p:'Fotografiere den Bildschirm im Auto oder die Tesla-App — das Modell füllt sich selbst aus. Einträge kannst du sofort hinzufügen.',d_photo:'Fotolesen',d_voice:'Mikrofon auf der Seite',d_save:'Speichern',saved_n:'Gespeichert: {x}',say_kbd:'Hier gibt es keine Mikrofontaste. Tippe ins Feld, dann auf das Mikrofon der Handytastatur, und sprich — der Text erscheint von selbst. Tippe danach auf „Fertig“.',listening:'Ich höre zu — sprich jetzt …',say_btn:'Sprechen oder schreiben',say_h:'Sag es oder schreib es',say_ph:'Zum Beispiel: gestern am Supercharger geladen, 45 kWh für 21 €',say_hint:'Diktiere mit „Sprechen“ oder dem Mikrofon der Handytastatur. Claude erkennt selbst, wohin es gehört.',mic:'Sprechen',mic_stop:'Stopp',send:'Fertig',working:'Claude sortiert …',nothing:'Nichts zum Speichern gefunden — schreib etwas mehr.',mic_fail:'Das Mikrofon ist nicht verfügbar — bitte tippen.',title:'Tesla-Fahrtenbuch',sub:'Fotografiere die Bildschirme deines Teslas — Laden, Verbrauch, Kosten, Akku. Claude liest die Zahlen. Vergleiche dich mit anderen Besitzern.',nav_me:'Mein Auto',nav_own:'Besitzer',nav_exp:'Pflege und Erfahrungen',nav_chg:'Ladestationen',nav_car:'Fahrzeugeinstellungen',
+setup_h:'Zuerst dein Auto',setup_p:'Wähle Modell und Baujahr einmal aus. Deine Einträge sind privat; geteilt werden nur Summen — und nur, wenn du es erlaubst.',model:'Modell',year:'Baujahr',variant:'Version',battery:'Akku',wheels:'Felgengröße',tires:'Reifen jetzt',country:'Land',currency:'Währung',nick:'Spitzname',nick_hint:'Wird bei deinen geteilten Werten und Beiträgen angezeigt',share:'Meine Summen im Besitzervergleich teilen',share_ph:'Fotos meines Autos anderen zeigen',share_hint:'Ohne Häkchen siehst nur du deine Daten.',save_car:'Auto speichern',unknown:'Weiß nicht',other:'Sonstiges',
+tire_summer:'Sommer',tire_winter:'Winter',tire_all:'Ganzjahres',cat_auto:'Auto',cat_charge:'Laden',cat_trip:'Verbrauch',cat_cost:'Kosten',cat_battery:'Reichweite / Akku',cat_photo:'Foto vom Auto',
+btn_manual:'Von Hand eingeben',reading:'Claude liest das Foto …',read_fail:'Konnte nicht gelesen werden — bitte von Hand ausfüllen',no_ai:'Fotolesen ist hier nicht verfügbar — bitte von Hand ausfüllen',rate:'Zu viele Fotos auf einmal — warte eine Minute',save:'Speichern',save_all:'Alle speichern',discard:'Entfernen',saved:'Gespeichert',autosave:'Direkt nach dem Lesen speichern',attach:'Foto an den Eintrag anhängen',check_hint:'Zahlen prüfen und speichern',need_val:'Mindestens eine Zahl eingeben',drafts_empty:'Hinzugefügte Fotos erscheinen hier.',
+f_type:'Typ',f_date:'Datum',f_kwh:'kWh',f_cost:'Betrag',f_currency:'Währung',f_location:'Wo',f_soc1:'Von %',f_soc2:'Bis %',f_km:'Km',f_whkm:'Verbrauch, Wh/km',f_temp:'Außen, °C',f_tires:'Reifen',f_range:'Reichweite bei 100 %, km',f_health:'Akkuzustand, %',f_odo:'Kilometerstand, km',f_note:'Notiz',
+loc_home:'Zu Hause',loc_sc:'Supercharger',loc_public:'Andere öffentliche Ladestation',t_charge:'Laden',t_trip:'Fahrt / Verbrauch',t_cost:'Kosten',t_battery:'Akku',t_photo:'Foto',
+s_whkm:'Durchschnittsverbrauch',s_c100:'Kosten pro 100 km',s_price:'Preis pro kWh',s_cost:'Ausgegeben',s_kwh:'Geladen',s_health:'Akkuzustand',s_range:'Reichweite 100 %',s_home:'Zu Hause geladen',s_km:'Gefahren',
+me_h:'So läuft es',private_note:'Nur du siehst deine Einträge.',shared_on:'Deine Summen sind im Vergleich sichtbar.',shared_off:'Du teilst nicht — du bist nicht im Vergleich.',edit_car:'Auto ändern',
+ch_month:'Ausgaben pro Monat',ch_note:'Eine Monatssumme aus „Kosten“ ersetzt die einzelnen Ladungen dieses Monats.',ch_cons:'Verbrauch pro Eintrag, Wh/km',ch_split:'Wo du lädst',ch_season:'Verbrauch nach Jahreszeit, Wh/km',ch_tires:'Verbrauch nach Reifen, Wh/km',ch_wheels:'Verbrauch nach Felgengröße, Wh/km',ch_avg:'Durchschnitt',ch_few:'Füge mindestens zwei Verbrauchseinträge hinzu, um den Verlauf zu sehen.',ch_none:'Noch keine Daten.',home_l:'Zu Hause',other_l:'Unterwegs',
+season_w:'Winter',season_m:'Frühling / Herbst',season_s:'Sommer',entries_h:'Alle Einträge',photos_h:'Fotos vom Auto',empty_me:'Noch keine Einträge. Fotografiere einen Lade- oder Verbrauchsbildschirm — Claude erledigt den Rest.',del:'Löschen',del2:'Wirklich löschen?',edit:'Ändern',
+own_h:'Vergleich mit anderen Besitzern',own_p:'Nur Besitzer, die ihre Summen teilen. Weniger Wh/km ist besser.',all:'Alle',avg:'Durchschnitt',best:'Bester',worst:'Schlechtester',you:'Du',rank:'dein Platz beim Verbrauch unter {n} Autos',cars_n:'Autos',own_empty:'Für diese Gruppe gibt es noch keine geteilten Daten.',col_owner:'Besitzer',col_car:'Auto',col_n:'Einträge',cur_note:'Preise werden nur in {c} verglichen.',open:'Öffnen',close:'Schließen',
+g_whkm:'Verbrauch, Wh/km',g_price:'Preis pro kWh',g_range:'Reichweite bei 100 %, km',g_health:'Akkuzustand, %',
+exp_h:'Erfahrungen der Besitzer',exp_p:'Wähle ein Thema: Tipps, Preise und Bewertungen von Besitzern. Füge deine eigene hinzu — was du gemacht hast, was es gekostet hat, die Details Punkt für Punkt.',
+tp_wash:'Waschen und Trocknen',tp_interior:'Innenraum und Reinigung',tp_protect:'Keramik, PPF und Politur',tp_tires:'Reifen und Felgen',tp_home:'Laden zu Hause',tp_road:'Laden unterwegs und Reisen',tp_winter:'Winter',tp_battery:'Akku und Reichweite',tp_service:'Service und Reparatur',tp_acc:'Zubehör',tp_ins:'Versicherung und Kosten',tp_tricks:'Tipps und Tricks',
+p_add:'Eigene Erfahrung hinzufügen',p_title:'Kurz: was du gemacht hast',p_where:'Wo / welches Produkt',p_cost:'Was es gekostet hat',p_rating:'Bewertung',p_points:'Details — eines pro Zeile',p_send:'Veröffentlichen',p_public:'Wird unter deinem Spitznamen veröffentlicht und ist für alle mit Zugriff sichtbar.',p_empty:'Noch hat niemand geschrieben — sei der Erste.',p_need:'Schreib mindestens eine Überschrift oder einen Punkt.',
+chg_h:'Wo man am besten lädt',chg_p:'Ladestationen, die Besitzer empfehlen: echte Leistung, Preis und Bewertung.',c_name:'Name / Adresse',c_city:'Stadt',c_net:'Netz',c_kw:'Echte Leistung, kW',c_price:'Preis pro kWh',c_text:'Bewertung',c_add:'Ladestation hinzufügen',c_search:'Nach Stadt oder Name suchen',c_empty:'Noch keine Ladestationen — füge die erste hinzu.',c_need:'Name und Stadt sind nötig.',
+st_loading:'Daten werden geladen …',st_slow:'Daten sind noch nicht erreichbar — prüfe die Verbindung.',st_nodb:'Melde dich bei Claude an, um zu speichern und geteilte Daten zu sehen.',st_ro:'Du kannst nur ansehen — zum Hinzufügen brauchst du die Rolle Contributor oder Editor auf dieser Seite.',st_err:'Nicht gespeichert: ',st_quota:'die Datenbank ist voll — lösche alte Einträge.',st_stale:'Die neuesten Daten konnten nicht gelesen werden — versuch es erneut.',
+privacy:'Deine Einträge sind privat. Geteilte Summen, Beiträge, Ladestationen und gezeigte Fotos sind für alle mit Zugriff auf diese Seite sichtbar — fotografiere keine Adressen oder Namen.',recalc:'umgerechnet aus {r} km bei {p} %',by:'von',
+add_h:'Foto machen — Claude erledigt den Rest',how_h:'So funktioniert es',how1:'Tippe auf „Foto“.',how2:'Fotografiere den Bildschirm im Auto oder mach einen Screenshot der Tesla-App, einer Lade-App oder einer Quittung.',how3:'Claude erkennt selbst, was es ist, und trägt jede Zahl an der richtigen Stelle ein.',snap:'Foto',snap_big:'Foto machen oder auswählen',snap_car:'Fotografiere den Bildschirm im Auto oder die Tesla-App — alles füllt sich selbst aus',snap_car_hint:'Jeder Bildschirm im Auto oder in der Tesla-App, der Modell, Version oder FIN zeigt, funktioniert.',snap_post:'Fotografiere die Quittung oder das Produkt — alles füllt sich selbst aus',snap_chg:'Fotografiere die Ladesäule oder die Lade-App — alles füllt sich selbst aus',filled:'Automatisch ausgefüllt — prüfen und speichern.',hint_type:'Claude sagen, was das Foto zeigt (optional)',more:'Weitere Einstellungen',manual_or:'oder von Hand auswählen',lang_l:'Sprache'}
+};
+const LOC={ru:'ru-RU',uk:'uk-UA',da:'da-DK',en:'en-GB',sv:'sv-SE',nb:'nb-NO',de:'de-DE'},LN={ru:'Russian',uk:'Ukrainian',da:'Danish',en:'English',sv:'Swedish',nb:'Norwegian',de:'German'};
+const LANGS=[['ru','Русский'],['uk','Українська'],['da','Dansk'],['sv','Svenska'],['nb','Norsk'],['de','Deutsch'],['en','English']];
+const YR=(a,b)=>{const r=[];for(let i=b;i>=a;i--)r.push(i);return r};
+const CARS={'Model Y':{y:YR(2020,2026),v:['Standard RWD','Standard Long Range RWD','Long Range RWD','Premium Long Range RWD','Long Range AWD','Premium Long Range AWD','Performance','Model Y L']},
+'Model 3':{y:YR(2017,2026),v:['Standard Range Plus / RWD','Long Range RWD','Long Range AWD','Performance']},
+'Model S':{y:YR(2012,2026),v:['60 / 70 / 75','85 / 90','100D','P85D / P90D / P100D','Long Range','Plaid']},
+'Model X':{y:YR(2015,2026),v:['75D / 90D','100D','P90D / P100D','Long Range','Plaid']},
+'Cybertruck':{y:YR(2023,2026),v:['RWD','AWD','Cyberbeast']},'Roadster':{y:YR(2008,2012),v:['1.5','2.0','2.5']}};
+const BATT=['unknown','LFP CATL','LFP BYD','LG 2170 NMC','Panasonic 2170 NCA','Tesla 4680','Panasonic 18650','other'];
+const CURS=['DKK','EUR','SEK','NOK','GBP','USD','PLN','UAH','CHF','CZK'];
+const WHEELS=['','18"','19"','20"','21"','22"','other'];
+const TIRES=['all','summer','winter'];
+const NETS=['Tesla Supercharger','Ionity','Clever','E.ON','Circle K','OK','Spirii','Allego','Fastned','other'];
+const TOPICS=['wash','interior','protect','tires','home','road','winter','battery','service','acc','ins','tricks'];
+const TYPES=['charge','meter','trip','cost','battery','odo','photo'];
+const FIELDS={meter:['date','meter','km','kwh','wh_km','temp_c','tires','odometer_km','note'],odo:['date','odometer_km','note'],charge:['date','kwh','cost','currency','location','soc_start','soc_end','note'],trip:['date','km','kwh','wh_km','temp_c','tires','note'],cost:['date','cost','currency','kwh','note'],battery:['date','health_pct','range_km','odometer_km','note'],photo:['date','note']};
+const FL={meter:'f_meter',date:'f_date',kwh:'f_kwh',cost:'f_cost',currency:'f_currency',location:'f_location',soc_start:'f_soc1',soc_end:'f_soc2',km:'f_km',wh_km:'f_whkm',temp_c:'f_temp',tires:'f_tires',range_km:'f_range',health_pct:'f_health',odometer_km:'f_odo',note:'f_note'};
+const NUMF=['kwh','cost','soc_start','soc_end','km','wh_km','temp_c','range_km','health_pct','odometer_km'];
+const LOCS={home:'loc_home',supercharger:'loc_sc',public:'loc_public'};
+
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+if(window.TL_I18N)for(const k in window.TL_I18N)if(L[k])Object.assign(L[k],window.TL_I18N[k]);
+let lang=ls.get('tl-lang','');if(!L[lang]){let n=(navigator.language||'en').slice(0,2).toLowerCase();if(n==='no'||n==='nn')n='nb';lang=L[n]?n:'en'}
+const t=k=>(k&&(L[lang][k]??L.en[k]))||'';window.TL_t=t;
+const $=s=>document.querySelector(s);
+const AS=id=>`data-asset="${esc(id)}" src="${esc(TLAPI.assetUrl(id))}"`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>typeof x==='number'&&isFinite(x);
+const pn=v=>{if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null};
+const rd=(v,d)=>v==null||!isFinite(v)?null:Math.round(v*10**d)/10**d;
+const med=a=>{const x=a.filter(num).sort((p,q)=>p-q);if(!x.length)return null;const m=x.length>>1;return x.length%2?x[m]:(x[m-1]+x[m])/2};
+const SPECS=[{"m": "Model Y", "n": "Long Range AWD (LG M48)", "p": "08.2021–01.2022", "cap": 72.0, "w": null, "u": "https://ev-database.org/car/1182/Tesla-Model-Y-Long-Range-Dual-Motor"}, {"m": "Model Y", "n": "Long Range AWD", "p": "02.2022–02.2025", "cap": 75.0, "w": "533–542", "u": "https://ev-database.org/car/1619/Tesla-Model-Y-Long-Range-Dual-Motor"}, {"m": "Model Y", "n": "RWD (CATL)", "p": "11.2022–01.2025", "cap": 57.0, "w": null, "u": "https://ev-database.org/car/1743/Tesla-Model-Y-RWD"}, {"m": "Model Y", "n": "RWD (BYD)", "p": "11.2022–01.2025", "cap": 57.5, "w": "430–455", "u": "https://ev-database.org/imp/car/1974/Tesla-Model-Y"}, {"m": "Model Y", "n": "RWD (Juniper)", "p": "02.2025–12.2025", "cap": 60.0, "w": null, "u": "https://ev-database.org/car/3103/Tesla-Model-Y-RWD"}, {"m": "Model Y", "n": "RWD (Juniper)", "p": "10.2025–", "cap": 60.0, "w": "534", "u": "https://ev-database.org/car/3362/Tesla-Model-Y-RWD"}, {"m": "Model Y", "n": "Long Range RWD (Juniper)", "p": "02.2025–12.2025", "cap": 75.0, "w": "621", "u": "https://ev-database.org/car/3120/Tesla-Model-Y-Long-Range-RWD"}, {"m": "Model Y", "n": "Premium RWD (Juniper)", "p": "10.2025–", "cap": 75.0, "w": "622", "u": "https://ev-database.org/car/3363/Tesla-Model-Y-Premium-RWD"}, {"m": "Model Y", "n": "Long Range RWD (Juniper, Tesla 4680)", "p": "12.2025–04.2026", "cap": 74.0, "w": "657", "u": "https://ev-database.org/imp/car/3417/Tesla-Model-Y-Long-Range-RWD"}, {"m": "Model 3", "n": "Long Range AWD (LG M50)", "p": "11.2021–10.2023", "cap": 75.0, "w": "602–615", "u": "https://ev-database.org/car/1591/Tesla-Model-3-Long-Range-AWD"}, {"m": "Model 3", "n": "Long Range AWD (Highland)", "p": "10.2023–10.2025", "cap": 75.0, "w": null, "u": "https://ev-database.org/uk/car/1992/Tesla-Model-3-Long-Range-AWD"}, {"m": "Model 3", "n": "Long Range AWD (Highland)", "p": "10.2025–12.2025", "cap": 79.0, "w": "716", "u": "https://ev-database.org/car/3331/Tesla-Model-3-Long-Range-AWD"}, {"m": "Model 3", "n": "Premium AWD (Highland)", "p": "10.2026–", "cap": 79.0, "w": null, "u": "https://ev-database.org/imp/car/3842/Tesla-Model-3-Premium-AWD"}, {"m": "Model 3", "n": "Performance (Highland)", "p": "04.2024–10.2025", "cap": 75.0, "w": null, "u": "https://ev-database.org/car/2188/Tesla-Model-3-Performance"}, {"m": "Model 3", "n": "Performance (Highland)", "p": "10.2025–", "cap": 79.0, "w": "571", "u": "https://ev-database.org/car/3332/Tesla-Model-3-Performance"}];/* EV Database estimates of usable capacity and WLTP range, checked 2026-12-13 */
+
+const fmt=(v,d=1)=>num(v)?new Intl.NumberFormat(LOC[lang],{maximumFractionDigits:d}).format(v):'—';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString(LOC[lang],{day:'numeric',month:'short',year:'numeric'}):''};
+const ml=k=>{const [y,m]=k.split('-');return new Date(+y,m-1,1).toLocaleDateString(LOC[lang],{month:'short',year:'2-digit'})};
+const season=s=>{const m=+String(s||'').slice(5,7);return [12,1,2].includes(m)?'w':[6,7,8].includes(m)?'s':m?'m':null};
+const guessCur=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return /Copenhagen/.test(z)?'DKK':/Stockholm/.test(z)?'SEK':/Oslo/.test(z)?'NOK':/London/.test(z)?'GBP':/Warsaw/.test(z)?'PLN':/Kyiv|Kiev/.test(z)?'UAH':/Zurich/.test(z)?'CHF':/Prague/.test(z)?'CZK':/^America/.test(z)?'USD':'EUR'};
+const stars=r=>num(r)&&r>0?'★'.repeat(Math.min(5,Math.round(r)))+'☆'.repeat(5-Math.min(5,Math.round(r))):'';
+const opts=(list,val,lab)=>list.map(x=>`<option value="${esc(x)}"${String(x)===String(val??'')?' selected':''}>${esc(lab?lab(x):x)}</option>`).join('');
+
+const S={db:null,uid:null,assets:null,sample:null,sampleImg:false,ro:false,my:null,myLoaded:false,items:[],cars:new Map(),posts:[],chg:[],cat:'auto',auto:ls.get('tl-auto','1')==='1',attach:ls.get('tl-attach','1')==='1',f:{model:null,year:'all',variant:'all'},formFilled:false,openT:new Set(),statusMsg:'',logf:'all',ctx:null,pimg:{},cimg:null,carPrefill:null,dict:null,sheetCtx:'me'};
+const D=[];let seq=0;
+let Q=Promise.resolve();const queue=fn=>{const p=Q.then(fn);Q=p.catch(()=>{});return p};
+const errText=e=>e&&e.code==='quota_exceeded'?t('st_quota'):String((e&&(e.message||e.code))||'');
+function setStatus(m){S.statusMsg=m||'';$('#status').textContent=S.statusMsg||(S.ro?t('st_ro'):'')}
+let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,Math.max(2200,String(m||'').length*55))}window.TL_toast=toast;
+const myCur=()=>(S.my&&S.my.currency)||guessCur();
+const myRef=()=>S.db.doc('data/users/'+S.uid+'/car');
+const itemsCol=()=>myRef().collection('items');
+
+function renderDiag(){const ok=b=>b?'✓':'✗',el=$('#diag');if(el)el.textContent=`${t('d_photo')}: ${ok(S.sample&&S.sampleImg)} · ${t('d_voice')}: ${ok(S.dict)} · ${t('d_save')}: ${ok(S.db&&S.uid&&!S.ro)}`}
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
+  $('#lang').innerHTML=LANGS.map(([k,n])=>`<option value="${k}"${k===lang?' selected':''}>${n}</option>`).join('');$('#say-text').placeholder=t('say_ph');
+  $('#o-auto').checked=S.auto;$('#o-attach').checked=S.attach;
+  $('#c-net').innerHTML=opts(NETS,$('#c-net').value||NETS[0],x=>x==='other'?t('other'):x);
+  $('#c-cur').innerHTML=opts(CURS,$('#c-cur').value||myCur());
+  $('#c-rating').innerHTML=opts([5,4,3,2,1],$('#c-rating').value||5,x=>stars(x));
+  $('#c-search').placeholder=t('c_search');
+  buildTopics();setStatus(S.statusMsg);renderDiag();
+}
+
+function view(){const h=location.hash.slice(1);return ['log','owners','care','chargers','car'].includes(h)?h:'me'}
+function renderView(){
+  const v=view(),show=v;
+  for(const id of ['me','log','owners','care','chargers','car'])$('#v-'+id).hidden=id!==show;
+  const tab={me:'me',log:'log',owners:'owners',care:'tips',chargers:'tips',car:'me'}[v];
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'));
+  if(show==='car'&&!S.formFilled){fillCarForm(S.carPrefill);S.carPrefill=null;S.formFilled=true}
+  if(show!=='car')S.formFilled=false;
+}
+
+/* ---------- car form ---------- */
+function fillCarForm(src){
+  const c=src||S.my||{model:'Model Y',year:2026,variant:'',battery:'unknown',wheels:'',tires:'all',country:'',currency:guessCur(),nick:'',share:false,sharePhotos:false};
+  $('#c-model').innerHTML=opts(Object.keys(CARS),c.model);
+  subCar(c.year,c.variant);
+  $('#c-battery').innerHTML=opts(BATT,c.battery,x=>x==='unknown'?t('unknown'):x==='other'?t('other'):x);
+  $('#c-wheels').innerHTML=opts(WHEELS,c.wheels,x=>x===''?t('unknown'):x==='other'?t('other'):x);
+  $('#c-tires').innerHTML=opts(TIRES,c.tires||'all',x=>t('tire_'+x));
+  $('#c-currency').innerHTML=opts(CURS,c.currency||guessCur());
+  $('#c-ctry').value=c.country||'';$('#c-cap').value=num(c.capNew)?String(c.capNew):'';$('#c-fl').value=num(c.fuelL100)?String(c.fuelL100):'';$('#c-fp').value=num(c.fuelPrice)?String(c.fuelPrice):'';$('#c-r100').value=num(c.r100New)?String(c.r100New):'';renderRef();$('#c-nick').value=c.nick||'';$('#c-share').checked=!!c.share;$('#c-shareph').checked=!!c.sharePhotos;
+}
+function renderRef(){const el=$('#reflist');if(!el)return;const rs=SPECS.filter(x=>x.m===$('#c-model').value);
+  el.innerHTML=rs.length?rs.map(x=>`<div class="refrow"><div><b>${esc(x.m+' '+x.n)}</b><span class="muted">${esc(x.p+' · '+fmt(x.cap,1)+' kWh'+(x.w?' · WLTP '+x.w+' km':''))} · <a href="${esc(x.u)}" target="_blank" rel="noopener">EV Database</a></span></div><button class="btn ghost" type="button" data-act="refuse" data-cap="${x.cap}">${esc(t('ref_use'))}</button></div>`).join(''):`<p class="muted">${esc(t('ref_none'))}</p>`}
+function subCar(y,v){const m=CARS[$('#c-model').value]||CARS['Model Y'];$('#c-year').innerHTML=opts(m.y,y||m.y[0]);$('#c-variant').innerHTML=opts(m.v.concat('other'),v||m.v[0],x=>x==='other'?t('other'):x)}
+
+$('#carform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!S.db||!S.uid){setStatus(t('st_nodb'));return}
+  const g=id=>$('#c-'+id).value;
+  const car={model:g('model'),year:+g('year'),variant:g('variant'),battery:g('battery'),wheels:g('wheels'),tires:g('tires'),country:g('ctry').trim().slice(0,40),currency:g('currency'),nick:g('nick').trim().slice(0,30),share:$('#c-share').checked,sharePhotos:$('#c-shareph').checked,updated:Date.now()};
+  {const cp=pn(g('cap')),r1=pn(g('r100'));car.capNew=num(cp)&&cp>=10&&cp<=250?rd(cp,1):null;car.r100New=num(r1)&&r1>=50&&r1<=1500?Math.round(r1):null;const fl=pn(g('fl')),fp=pn(g('fp'));car.fuelL100=num(fl)&&fl>=1&&fl<=40?rd(fl,1):null;car.fuelPrice=num(fp)&&fp>0&&fp<=1000?rd(fp,2):null}
+  const b=$('#c-save');b.disabled=true;
+  try{await queue(()=>myRef().set(car));S.my=car;toast(t('saved'));await publish(true);if(location.hash!=='#me')location.hash='me';else renderAll()}
+  catch(err){setStatus(t('st_err')+errText(err))}finally{b.disabled=false}
+});
+
+/* ---------- stats ---------- */
+const wh=x=>num(x.wh_km)?x.wh_km:(num(x.kwh)&&num(x.km)&&x.km>0?x.kwh/x.km*1000:null);
+function monthAgg(items,cur){
+  const m={};
+  for(const x of items){if(!x.date)continue;const k=x.date.slice(0,7),o=m[k]||(m[k]={ck:0,cc:0,sk:0,sc:0,hs:false});const same=!x.currency||x.currency===cur;
+    if(x.type==='charge'){if(num(x.kwh))o.ck+=x.kwh;if(num(x.cost)&&same)o.cc+=x.cost}
+    if(x.type==='cost'){o.hs=true;if(num(x.cost)&&same)o.sc+=x.cost;if(num(x.kwh))o.sk+=x.kwh}}
+  for(const k in m){const o=m[k];o.cost=o.hs?o.sc:o.cc;o.kwh=o.hs&&o.sk?o.sk:o.ck}
+  return m;
+}
+const mE=x=>num(x.km)&&num(x.wh_km)?x.km*x.wh_km/1000:(num(x.kwh)?x.kwh:null);
+function meterGroups(items){
+  const g={};for(const x of items)if(x.type==='meter'&&num(x.km)&&x.km>0&&mE(x)!=null){const k=String(x.meter||'?').trim().toLowerCase();(g[k]=g[k]||[]).push(x)}
+  let main=null,mk=-1;
+  for(const k in g){const seen=new Set();g[k]=g[k].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0)).filter(x=>{const s=x.km+'|'+mE(x);if(seen.has(s))return false;seen.add(s);return true});const l=g[k][g[k].length-1];if(l.km>mk){mk=l.km;main=k}}
+  return {g,main};
+}
+function samples(items,car){
+  const out=[],ct=(car&&car.tires)||'all';
+  for(const x of items)if(x.type==='trip'&&num(x.km)&&x.km>0){const e=mE(x);if(e!=null)out.push({km:x.km,e,date:x.date,tires:x.tires||ct,temp:num(x.temp_c)?x.temp_c:null})}
+  const {g,main}=meterGroups(items);let deltas=0;
+  if(main){const a=g[main];for(let i=1;i<a.length;i++){const p=a[i-1],q=a[i];if(q.km>p.km&&mE(q)>=mE(p)){out.push({km:q.km-p.km,e:mE(q)-mE(p),date:q.date,tires:q.tires||ct,temp:num(q.temp_c)?q.temp_c:null});deltas++}}}
+  if(!deltas)for(const k in g)for(const x of g[k])if(x.km<1000)out.push({km:x.km,e:mE(x),date:x.date,tires:x.tires||ct,temp:num(x.temp_c)?x.temp_c:null});
+  return out;
+}
+const wAvg=a=>{let km=0,e=0;for(const x of a){km+=x.km;e+=x.e}return km>0?e/km*1000:null};
+function whGroup(trips){let km=0,en=0;const ws=[];for(const x of trips){const e=num(x.kwh)?x.kwh:(num(x.km)&&num(x.wh_km)?x.km*x.wh_km/1000:null);if(num(x.km)&&x.km>0&&e!=null){km+=x.km;en+=e}else if(num(x.wh_km))ws.push(x.wh_km)}return km>0?en/km*1000:ws.length?ws.reduce((a,b)=>a+b,0)/ws.length:null}
+function calc(items,car){
+  const cur=(car&&car.currency)||myCur(),ms=monthAgg(items,cur);let kwh=0,cost=0;for(const k in ms){kwh+=ms[k].kwh;cost+=ms[k].cost}
+  let pk=0,pc=0,home=0,ck=0;
+  for(const x of items){if(x.type==='charge'&&num(x.kwh)){ck+=x.kwh;if(x.location==='home')home+=x.kwh}
+    if((x.type==='charge'||x.type==='cost')&&num(x.kwh)&&x.kwh>0&&num(x.cost)&&(!x.currency||x.currency===cur)){pk+=x.kwh;pc+=x.cost}}
+  const trips=items.filter(x=>x.type==='trip'),price=pk>0?pc/pk:null,{g,main}=meterGroups(items),sm=samples(items,car);
+  const ml=main?g[main][g[main].length-1]:null,whkm=ml?mE(ml)/ml.km*1000:(trips.length?whGroup(trips):wAvg(sm));
+  const odoMax=items.reduce((m,x)=>num(x.odometer_km)&&x.odometer_km>m?x.odometer_km:m,0);
+  let km=odoMax||(ml?ml.km:0);if(!km)for(const x of trips)if(num(x.km))km+=x.km;
+  const tireNamed={};for(const k in g){const l=g[k][g[k].length-1];if(l.tires&&k!==main&&l.km>=300)(tireNamed[l.tires]=tireNamed[l.tires]||[]).push({km:l.km,e:mE(l)})}
+  const tw=tt=>tireNamed[tt]?wAvg(tireNamed[tt]):wAvg(sm.filter(x=>x.tires===tt));
+  const by=items.filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date)),last=k=>{for(let i=by.length-1;i>=0;i--)if(num(by[i][k]))return by[i][k];return null};
+  const odo=odoMax;
+  const caps=items.filter(x=>x.type==='charge'&&num(x.kwh)&&num(x.soc_start)&&num(x.soc_end)&&x.soc_start>=0&&x.soc_end<=100&&x.soc_end-x.soc_start>=20).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,10).map(x=>x.kwh/((x.soc_end-x.soc_start)/100)).filter(v=>v>=15&&v<=150);
+  const cap=caps.length>=2?med(caps):null,rng=last('range_km'),hs=last('health_pct');let health=hs,hsrc=hs!=null?'screen':null;
+  if(health==null&&cap!=null&&car&&num(car.capNew)&&car.capNew>0){health=cap/car.capNew*100;hsrc='cap'}
+  if(health==null&&rng!=null&&car&&num(car.r100New)&&car.r100New>0){health=rng/car.r100New*100;hsrc='range'}
+  const temps=[[-99,0],[0,10],[10,20],[20,99]].map(([a,b])=>rd(wAvg(sm.filter(x=>num(x.temp)&&x.temp>=a&&x.temp<b)),1));
+  const pl={};for(const x of items)if(x.type==='charge'&&num(x.kwh)&&x.kwh>0){const k=['home','supercharger','public'].includes(x.location)?x.location:'other',p=pl[k]=pl[k]||{kwh:0,n:0,pk:0,pc:0};p.kwh+=x.kwh;p.n++;if(num(x.cost)&&(!x.currency||x.currency===cur)){p.pk+=x.kwh;p.pc+=x.cost}}
+  const places={};for(const k in pl)places[k]={kwh:rd(pl[k].kwh,1),n:pl[k].n,price:pl[k].pk>0?rd(pl[k].pc/pl[k].pk,3):null};
+  return {n:items.length,kwh:rd(kwh,1),cost:rd(cost,2),price:rd(price,3),whkm:rd(whkm,1),c100:price!=null&&whkm!=null?rd(price*whkm/10,2):null,health:rd(health,1),hsrc,range:rng,cap:rd(cap,1),capN:caps.length,temps,places,odo:odo||null,home:ck>0?rd(home/ck,3):null,km:rd(km,1)||null,
+    seasons:{w:rd(wAvg(sm.filter(x=>season(x.date)==='w')),1),m:rd(wAvg(sm.filter(x=>season(x.date)==='m')),1),s:rd(wAvg(sm.filter(x=>season(x.date)==='s')),1)},
+    tires:{all:rd(tw('all'),1),summer:rd(tw('summer'),1),winter:rd(tw('winter'),1)},
+    last:by.length?by[by.length-1].date:null};
+}
+async function publish(force){
+  if(!S.db||!S.uid||!S.my)return;const ref=S.db.doc('cars/'+S.uid),cur=S.cars.get(S.uid);
+  if(!S.my.share){if(cur)try{await queue(()=>ref.delete())}catch(e){}return}
+  const c=S.my,photos=c.sharePhotos?S.items.filter(x=>x.type==='photo'&&x.asset).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12).map(x=>x.asset):[];
+  const doc={model:c.model,year:c.year,variant:c.variant,battery:c.battery,wheels:c.wheels,tires:c.tires,country:c.country,currency:c.currency,nick:c.nick,stats:calc(S.items,c),photos};
+  if(!force&&cur&&JSON.stringify(Object.assign({},cur,{updated:0}))===JSON.stringify(Object.assign({},doc,{updated:0})))return;
+  doc.updated=Date.now();
+  try{await queue(()=>ref.set(doc))}catch(e){setStatus(t('st_err')+errText(e))}
+}
+let pubT;const schedulePublish=()=>{clearTimeout(pubT);pubT=setTimeout(()=>publish(false),1500)};
+
+/* ---------- render: me ---------- */
+function bars(el,rows,unit,lowGood){
+  const v=rows.filter(r=>num(r.v));if(!v.length){el.innerHTML=`<p class="muted">${esc(t('ch_none'))}</p>`;return}
+  const max=Math.max(...v.map(r=>r.v)),bestV=lowGood?Math.min(...v.map(r=>r.v)):null;
+  el.innerHTML=rows.map(r=>`<div class="bar"><span>${esc(r.l)}</span><div class="bt">${num(r.v)?`<i class="${lowGood&&r.v===bestV&&v.length>1?'hi':''}" style="width:calc((100% - 9em)*${(r.v/max).toFixed(3)})"></i><em>${esc(fmt(r.v,r.d??0))}${unit?' '+esc(unit):''}${r.n?` · ${esc(r.n)}`:''}</em>`:'<em class="muted">—</em>'}</div></div>`).join('');
+}
+function renderMe(){
+  const c=S.my,cur=myCur(),st=calc(S.items,c);
+  renderCar(st);renderOb();
+  const F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
+  $('#figs').innerHTML=F('s_whkm',st.whkm,1,'Wh/km',1)+F('s_c100',st.c100,2,cur,1)+F('s_price',st.price,2,cur)+F('s_cost',st.cost,0,cur)+F('s_kwh',st.kwh,0,'kWh')+F('s_km',st.km,0,'km');
+  renderBattery(st,c);renderFuel(st,c,cur);
+  const ms=monthAgg(S.items,cur),keys=Object.keys(ms).sort().slice(-12),useCost=keys.some(k=>ms[k].cost>0);
+  bars($('#months'),keys.map(k=>({l:ml(k),v:useCost?ms[k].cost:ms[k].kwh,n:useCost&&ms[k].kwh?fmt(ms[k].kwh,0)+' kWh':''})),useCost?cur:'kWh');
+  bars($('#seasons'),[['w','season_w'],['m','season_m'],['s','season_s']].map(([k,l])=>({l:t(l),v:st.seasons[k]})),'Wh/km',true);
+  bars($('#tiresb'),TIRES.map(k=>({l:t('tire_'+k),v:st.tires[k]})),'Wh/km',true);
+  bars($('#tempb'),['tb0','tb1','tb2','tb3'].map((k,i)=>({l:t(k),v:st.temps&&st.temps[i]})),'Wh/km',true);
+  const PL=st.places||{},pk=['home','supercharger','public','other'].filter(k=>PL[k]&&PL[k].kwh>0),tot=pk.reduce((a,k)=>a+PL[k].kwh,0);
+  $('#places').innerHTML=pk.length?`<table class="pl"><thead><tr><th></th><th>kWh</th><th>%</th><th>${esc(t('pl_price'))}</th><th>${esc(t('pl_n'))}</th></tr></thead><tbody>${pk.map(k=>`<tr><td>${esc(k==='other'?t('other'):t({home:'pl_home',supercharger:'pl_sc',public:'pl_pub'}[k]))}</td><td>${esc(fmt(PL[k].kwh,0))}</td><td>${esc(fmt(PL[k].kwh/tot*100,0))}</td><td>${num(PL[k].price)?esc(fmt(PL[k].price,2)+' '+cur):'—'}</td><td>${PL[k].n}</td></tr>`).join('')}</tbody></table>`:'';
+  $('#split').innerHTML=num(st.home)?`<div class="split"><i style="width:${(st.home*100).toFixed(1)}%;background:var(--ink)"></i><i style="width:${((1-st.home)*100).toFixed(1)}%;background:var(--red)"></i></div><div class="row muted"><span>${esc(t('home_l'))} ${esc(fmt(st.home*100,0))} %</span><span>${esc(t('other_l'))} ${esc(fmt((1-st.home)*100,0))} %</span></div>`:`<p class="muted">${esc(t('ch_none'))}</p>`;
+  drawCons();
+  const list=sortedItems();
+  $('#recent').innerHTML=list.length?list.slice(0,3).map(itemLi).join(''):`<li style="display:block"><p class="muted">${esc(t('empty_me'))}</p></li>`;
+  renderLog();
+}
+const IC={charge:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',meter:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',trip:'<path d="M6 21 10 3M18 21 14 3M12 7v2M12 12v2M12 17v2"/>',cost:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',battery:'<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',odo:'<rect x="3" y="7" width="18" height="10" rx="1"/><path d="M8 7v10M13 7v10"/>',photo:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>'};
+const icon=tp=>`<span class="ic ${tp}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[tp]||IC.photo}</svg></span>`;
+const sortedItems=()=>[...S.items].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
+const itemLi=x=>`<li>${x.asset?`<img class="ph" ${AS(x.asset)} alt="" loading="lazy">`:icon(x.type)}<div><b>${esc(t('t_'+x.type))} · ${esc(fd(x.date))}</b><span class="muted">${esc(summary(x))}</span></div><div class="act wo"><button class="btn ghost" data-act="edit" data-id="${esc(x.id)}">${esc(t('edit'))}</button><button class="btn ghost" data-act="del" data-id="${esc(x.id)}">${esc(t('del'))}</button></div></li>`;
+function commNew(c){if(!c)return {v:null,n:0};const vs=[...S.cars.values()].filter(x=>x&&x.stats&&x.model===c.model&&x.variant===c.variant&&(!c.battery||c.battery==='unknown'||!x.battery||x.battery==='unknown'||x.battery===c.battery)&&num(x.stats.range)&&num(x.stats.odo||x.stats.km)&&(x.stats.odo||x.stats.km)<5000).map(x=>x.stats.range);return {v:vs.length>=2?med(vs):null,n:vs.length}}
+function renderFuel(st,c,cur){
+  const el=$('#fuelcmp');if(!el)return;
+  if(!c||!num(c.fuelL100)||!num(c.fuelPrice)){el.innerHTML=c?`<p class="muted">${esc(t('fu_need'))} <a href="#car">${esc(t('edit_car'))}</a></p>`:'';return}
+  const p100=c.fuelL100*c.fuelPrice,e100=st.c100,F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
+  const sv=num(e100)?p100-e100:null,tot=num(sv)&&num(st.km)?sv*st.km/100:null;
+  el.innerHTML=`<h3>${esc(t('fu_h'))}</h3><div class="figs">${F('fu_save1000',num(sv)?sv*10:null,0,cur,1)+F('fu_total',tot,0,cur,1)+F('fu_p100',p100,2,cur)+F('fu_e100',e100,2,cur)}</div><p class="muted">${esc(t('fu_note').replace('{l}',fmt(c.fuelL100,1)).replace('{p}',fmt(c.fuelPrice,2)+' '+cur))}</p>`;
+}
+function renderBattery(st,c){
+  let h=st.health,src=st.hsrc,cn=0;
+  if(h==null&&num(st.range)){const b=commNew(c);if(num(b.v)){h=st.range/b.v*100;src='comm';cn=b.n}}
+  const F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
+  $('#bfigs').innerHTML=F('s_health',h,1,'%',1)+F('b_cap',st.cap,1,'kWh',1)+F('s_range',st.range,0,'km')+(c&&num(c.capNew)?F('nb_cap',c.capNew,1,'kWh'):'');
+  const nt=[num(st.cap)?t('b_capn').replace('{n}',st.capN):t('b_nocap')];if(src)nt.push(t('b_hsrc_'+src).replace('{n}',cn));
+  $('#bnote').textContent=nt.join(' · ');
+  const cu=num(st.cap)?st.cap:(c&&num(c.capNew)?c.capNew:null),rr=w=>num(cu)&&num(w)&&w>0?cu*1000/w:null;
+  bars($('#realr'),[['w','season_w'],['m','season_m'],['s','season_s']].map(([k,l])=>({l:t(l),v:rr(st.seasons[k])})).concat([{l:t('b_avg'),v:rr(st.whkm)}]),'km');
+}
+function renderCar(st){
+  const c=S.my,el=$('#carcard');
+  if(!c){el.innerHTML=S.myLoaded?`<div><div class="m">${esc(t('need_car_h'))}</div><div class="v muted">${esc(t('ob1h'))}</div></div><label class="btn red wo" for="snap" data-ctx="car">${esc(t('snap'))}</label>`:'';return}
+  const km=st.odo||st.km,pills=[num(km)?fmt(km,0)+' km':'',c.wheels&&c.wheels!=='other'?c.wheels:'',t('tire_'+(c.tires||'all')),c.battery&&c.battery!=='unknown'?c.battery:''].filter(Boolean);
+  el.innerHTML=`<div><div class="m">${esc(c.model)} <span style="color:var(--red)">${esc(c.year)}</span></div><div class="v">${esc(c.variant==='other'?t('other'):c.variant)}</div><div class="pills">${pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}<span class="pill${c.share?' on':''}">${esc(c.share?t('shared_on'):t('shared_off'))}</span></div></div><a class="btn ghost" href="#car">${esc(t('edit_car'))}</a>`;
+}
+function renderOb(){
+  const has=tp=>S.items.some(x=>x.type===tp),el=$('#ob');
+  const st=[{k:1,done:!!S.my,ctx:'car'},{k:2,done:has('meter')||has('trip'),ctx:'me'},{k:3,done:has('charge')||has('cost'),ctx:'me'},{k:4,done:!!(S.my&&S.my.share),href:'#car'}];
+  if(!S.myLoaded||st.every(x=>x.done)){el.innerHTML='';return}
+  el.innerHTML=`<h2>${esc(t('ob_h'))}</h2><ol class="obl">${st.map(x=>`<li class="${x.done?'done':''}"><span class="n">${x.done?'✓':x.k}</span><div><b>${esc(t('ob'+x.k))}</b><span class="muted">${esc(t('ob'+x.k+'h'))}</span></div>${x.done?'':x.href?`<a class="go wo" href="${x.href}">${esc(t('open'))}</a>`:`<label class="go wo" for="snap" data-ctx="${x.ctx}">${esc(t('snap'))}</label>`}</li>`).join('')}</ol>`;
+}
+function renderLog(){
+  const items=sortedItems(),types=TYPES.filter(tp=>items.some(x=>x.type===tp));
+  if(S.logf!=='all'&&!types.includes(S.logf))S.logf='all';
+  $('#logf').innerHTML=types.length>1?['all',...types].map(tp=>`<button data-logf="${tp}" aria-pressed="${S.logf===tp}">${esc(tp==='all'?t('all'):t('t_'+tp))}</button>`).join(''):'';
+  const list=items.filter(x=>S.logf==='all'||x.type===S.logf),cur=myCur(),gr=[];
+  for(const x of list){const k=(x.date||'').slice(0,7);let g=gr[gr.length-1];if(!g||g.k!==k){g={k,xs:[]};gr.push(g)}g.xs.push(x)}
+  $('#entries').innerHTML=gr.length?gr.map(g=>{const [y,m]=g.k.split('-'),nm=y&&m?new Date(+y,m-1,1).toLocaleDateString(LOC[lang],{month:'long',year:'numeric'}):'—';let kwh=0,cost=0;for(const x of g.xs){if(x.type==='charge'&&num(x.kwh))kwh+=x.kwh;if((x.type==='charge'||x.type==='cost')&&num(x.cost)&&(!x.currency||x.currency===cur))cost+=x.cost}
+    return `<div class="mh"><h3>${esc(nm)}</h3><span class="muted">${kwh?esc(fmt(kwh,0)+' kWh'):''}${kwh&&cost?' · ':''}${cost?esc(fmt(cost,0)+' '+cur):''}</span></div><ul class="list">${g.xs.map(itemLi).join('')}</ul>`}).join(''):`<p class="muted">${esc(t('empty_me'))}</p>`;
+  const ph=items.filter(x=>x.type==='photo'&&x.asset);
+  $('#gal').innerHTML=ph.length?ph.map(x=>`<img ${AS(x.asset)} alt="${esc(x.note||'')}" loading="lazy">`).join(''):`<p class="muted">${esc(t('ch_none'))}</p>`;
+}
+function summary(x){
+  const p=[],n=(v,d,u)=>{if(num(v))p.push(fmt(v,d)+(u?' '+u:''))};
+  if(x.type==='charge'){n(x.kwh,1,'kWh');n(x.cost,2,x.currency||'');if(LOCS[x.location])p.push(t(LOCS[x.location]));if(num(x.soc_start)||num(x.soc_end))p.push((num(x.soc_start)?fmt(x.soc_start,0):'?')+'→'+(num(x.soc_end)?fmt(x.soc_end,0):'?')+' %')}
+  else if(x.type==='trip'){n(x.km,1,'km');n(x.kwh,1,'kWh');const w=wh(x);if(w!=null)p.push(fmt(w,0)+' Wh/km');n(x.temp_c,0,'°C');if(x.tires)p.push(t('tire_'+x.tires))}
+  else if(x.type==='cost'){n(x.cost,2,x.currency||'');n(x.kwh,1,'kWh')}
+  else if(x.type==='meter'){if(x.meter)p.push(x.meter);n(x.km,1,'km');n(x.kwh,1,'kWh');const w=wh(x);if(w!=null)p.push(fmt(w,1)+' Wh/km');n(x.temp_c,0,'°C');if(x.tires)p.push(t('tire_'+x.tires))}
+  else if(x.type==='odo'){n(x.odometer_km,0,'km')}
+  else if(x.type==='battery'){n(x.health_pct,1,'%');n(x.range_km,0,'km');if(num(x.odometer_km))p.push(t('f_odo').split(',')[0]+' '+fmt(x.odometer_km,0)+' km')}
+  if(x.note)p.push(x.note);return p.join(' · ');
+}
+function drawCons(){
+  const svg=$('#cons'),wrap=$('#cons-wrap'),P=samples(S.items,S.my).filter(x=>x.date&&x.km>0).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>({d:x.date,v:x.e/x.km*1000}));
+  if(P.length<2){svg.innerHTML='';svg.setAttribute('height','0');$('#consnote').textContent=t('ch_few');return}
+  $('#consnote').textContent='';
+  const W=Math.max(260,wrap.clientWidth||600),H=200,l=46,r=12,tp=16,b=26,vs=P.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.15||10,lo=mn-pad,hi=mx+pad;
+  const X=i=>l+i*(W-l-r)/(P.length-1),Y=v=>tp+(hi-v)*(H-tp-b)/(hi-lo),avg=vs.reduce((a,c)=>a+c,0)/vs.length;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  svg.innerHTML=`<line x1="${l}" x2="${W-r}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".55"/><text x="${W-r}" y="${Y(avg)-6}" text-anchor="end" font-size="13" fill="currentColor">${esc(t('ch_avg'))} ${esc(fmt(avg,0))}</text><polyline fill="none" stroke="#e4002b" stroke-width="3" points="${P.map((p,i)=>X(i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>${P.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4" fill="#e4002b"/>`).join('')}<text x="0" y="${Y(mx)+4}" font-size="13" fill="currentColor">${esc(fmt(mx,0))}</text><text x="0" y="${Y(mn)+4}" font-size="13" fill="currentColor">${esc(fmt(mn,0))}</text><text x="${l}" y="${H-6}" font-size="13" fill="currentColor">${esc(fd(P[0].d))}</text><text x="${W-r}" y="${H-6}" text-anchor="end" font-size="13" fill="currentColor">${esc(fd(P[P.length-1].d))}</text>`;
+}
+const consRO=new ResizeObserver(()=>drawCons());consRO.observe($('#cons-wrap'));
+
+/* ---------- drafts (photo reading) ---------- */
+function newDraft(type){return {key:'d'+(++seq),type,f:{date:today(),currency:myCur(),tires:(S.my&&S.my.tires)||'all'},status:'ready',msg:''}}
+function fieldHTML(k,v){
+  const lab=esc(t(FL[k]));
+  if(k==='date')return `<label>${lab}<input type="date" data-dk="date" value="${esc(v||today())}"></label>`;
+  if(k==='currency')return `<label>${lab}<select data-dk="currency">${opts(CURS,v||myCur())}</select></label>`;
+  if(k==='location')return `<label>${lab}<select data-dk="location"><option value="">—</option>${opts(Object.keys(LOCS),v,x=>t(LOCS[x]))}</select></label>`;
+  if(k==='tires')return `<label>${lab}<select data-dk="tires"><option value="">—</option>${opts(TIRES,v,x=>t('tire_'+x))}</select></label>`;
+  if(k==='meter')return `<label class="wide">${lab}<input data-dk="meter" maxlength="60" value="${esc(v??'')}"></label>`;
+  if(k==='note')return `<label class="wide">${lab}<input data-dk="note" maxlength="140" value="${esc(v??'')}"></label>`;
+  return `<label>${lab}<input inputmode="decimal" data-dk="${k}" value="${esc(v??'')}"></label>`;
+}
+function draftHTML(d){
+  const busy=d.status==='reading'||d.status==='saving';
+  return `<div class="thumb">${d.img&&d.img.asset?`<img ${AS(d.img.asset)} alt="">`:d.img&&d.img.url?`<img src="${esc(d.img.url)}" alt="">`:''}</div><div><div class="dhead"><select data-dk="type" aria-label="${esc(t('f_type'))}">${opts(TYPES,d.type,x=>t('t_'+x))}</select>${busy?`<span class="spin">${esc(d.status==='reading'?t('reading'):'…')}</span>`:''}</div>${d.msg?`<p class="msg">${esc(d.msg)}</p>`:''}<div class="fg">${FIELDS[d.type].map(k=>fieldHTML(k,d.f[k])).join('')}</div><div class="row"><button class="btn red" data-act="dsave"${busy?' disabled':''}>${esc(t('save'))}</button><button class="btn ghost" data-act="ddel">${esc(t('discard'))}</button></div></div>`;
+}
+function renderDrafts(){
+  const box=$('#drafts');
+  box.innerHTML=D.map(d=>`<article class="draft" data-key="${d.key}">${draftHTML(d)}</article>`).join('');
+  $('#saveall').hidden=D.filter(d=>d.status==='ready').length<2;
+}
+function renderDraft(d){const el=document.querySelector(`.draft[data-key="${d.key}"]`);if(el)el.innerHTML=draftHTML(d);else renderDrafts();$('#saveall').hidden=D.filter(x=>x.status==='ready').length<2}
+function collect(d){const el=document.querySelector(`.draft[data-key="${d.key}"]`);if(!el)return;el.querySelectorAll('[data-dk]').forEach(i=>{if(i.dataset.dk!=='type')d.f[i.dataset.dk]=i.value})}
+function removeDraft(d){const i=D.indexOf(d);if(i<0)return;D.splice(i,1);renderDrafts()}
+
+async function shrink(file,max=1600){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));
+  }catch(e){return file}finally{URL.revokeObjectURL(url)}
+}
+function upload(img){if(!S.assets||!img||!img.blob)return Promise.resolve(img&&img.assetId||null);if(!img.up)img.up=S.assets.upload(img.blob).then(r=>{img.assetId=r.id;return r.id}).catch(()=>null);return img.up}
+
+const CTXN={me:'my car: charging, consumption, money, battery',car:'car settings',post:'owners’ care tips',chg:'chargers'};
+function routePrompt(ctx,text,isImg){
+  const car=S.my?`${S.my.model} ${S.my.year} ${S.my.variant}`:'not set yet',ln=LN[lang];
+  return `You help a Tesla owner keep a logbook. Input: ${isImg?'one photo or screenshot (car screen, Tesla app, charging or electricity app, receipt, product, charger, or the car itself)':'the owner’s own words, typed or dictated'}.${text?`\nOwner’s words:\n"""${text.slice(0,4000)}"""`:''}
+Today is ${today()}. Owner’s currency: ${myCur()}. Owner’s car: ${car}. They pressed the button in: ${CTXN[ctx]||CTXN.me}${ctx==='me'&&S.cat!=='auto'?`, and said it is: ${S.cat}`:''} — a hint, not a rule.
+Reply with JSON only, no prose: {"records":[...]} — one record per separate thing; an empty list if nothing is useful.
+"type" is one of:
+ "charge" one charging session;
+ "meter" one Tesla trip-meter card (Trip A, Trip B, Since last charge, Current trip / drive, or a trip the owner added with its own name). Such a card is a running total since that meter was last reset, not a single drive: give one record per card, skip cards showing 0 km, and if two cards show exactly the same numbers give only one;
+ "trip" one specific drive the owner describes in words (not a trip-meter card);
+ "cost" a money total for a period (e.g. charging cost this month, electricity bill); "battery" battery health or range at 100 %;
+ "odo" the car's odometer (total distance), e.g. in the Tesla app or the car's software screen — give it as well whenever an odometer is visible;${isImg?' "photo" a picture of the car without readable figures;':''}
+ "car" the owner’s car itself: model, version, year or VIN;
+ "post" an experience or tip other owners could use: washing, care, tyres, accessories, service, insurance, products, prices;
+ "charger" details or a review of a charging station.
+Fields (null when not stated or visible — never guess):
+ charge/meter/trip/cost/battery/odo${isImg?'/photo':''}: date (YYYY-MM-DD), meter (meter cards only: the card's title exactly as shown), kwh, cost, currency (ISO; "kr" in Denmark = DKK), location ("home","supercharger","public"), soc_start, soc_end, km, wh_km, temp_c (outside temperature shown on the screen), tires ("summer","winter","all"; for a meter card only when its name says which tyres), range_km (at 100 % only), range_shown_km and soc_now_pct (shown range and battery % when not at 100 %), health_pct, odometer_km, note (at most 12 words in ${ln})
+ car: model (one of ${JSON.stringify(Object.keys(CARS))}), variant (only when the screen shows the full version name, e.g. "Premium Long Range baghjulstræk" = Premium Long Range RWD; a bare "Long Range" is not enough — then null; the closest for that model from ${JSON.stringify(Object.fromEntries(Object.entries(CARS).map(([k,v])=>[k,v.v])))}), year, vin, battery (one of ${JSON.stringify(BATT)}), wheels (like "19\""), tires
+ post: topic (one of ${JSON.stringify(TOPICS)}: wash=washing/drying, interior=interior cleaning, protect=ceramic/PPF/polish, tires=tyres/wheels, home=home charging, road=charging on trips, winter, battery, service=service/repairs, acc=accessories, ins=insurance/costs, tricks=other tips), title (at most 10 words in ${ln}), where (shop, brand or product), cost, currency, rating (1-5 only if the owner says how good it was), points (array of short points in ${ln}: only what the owner said or what is visible)
+ charger: name, city, country, net (one of ${JSON.stringify(NETS)}), kw, price (per kWh), currency, rating (1-5 only if stated), text (the owner’s review in ${ln}, short)
+Numbers follow the screen's language: in Danish, Russian, Ukrainian, German, Swedish and Norwegian a dot or a space separates thousands and a comma is the decimal mark — "9.873 km" is 9873 km, "1.447 kWh" is 1447 kWh, "146,5 Wh/km" is 146.5. Check that kwh x 1000 / km is close to wh_km. Convert miles to km (x1.609) and Wh/mi to Wh/km (/1.609); kWh/100 km x 10 = Wh/km. Dates: "yesterday" etc. count from today; if the year is missing use the latest such date not after today; a month total uses the first day of that month. A list of several charging sessions gives one "charge" record each (at most 20).`;
+}
+function parseJSON(s){try{const a=s.indexOf('{'),b=s.lastIndexOf('}');return a<0?null:JSON.parse(s.slice(a,b+1))}catch(e){return null}}
+function fromRec(d,r){
+  d.type=TYPES.includes(r.type)?r.type:d.type;
+  for(const k of NUMF){const v=pn(r[k]);if(v!=null)d.f[k]=v}
+  for(const k of ['date','currency','location']){if(typeof r[k]==='string'&&r[k])d.f[k]=r[k].slice(0,20)}
+  if(typeof r.meter==='string')d.f.meter=r.meter.slice(0,60);
+  if(d.type==='meter'||d.type==='odo')d.f.tires=TIRES.includes(r.tires)?r.tires:'';else if(TIRES.includes(r.tires))d.f.tires=r.tires;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.f.date||''))d.f.date=today();
+  if(d.f.currency&&!CURS.includes(d.f.currency))d.f.currency=myCur();
+  if(d.f.location&&!LOCS[d.f.location])d.f.location='';
+  let note=typeof r.note==='string'?r.note.slice(0,120):'';
+  const rs=pn(r.range_shown_km),sp=pn(r.soc_now_pct);
+  if(d.f.range_km==null&&rs!=null&&sp!=null&&sp>0&&sp<=100){d.f.range_km=Math.round(rs/sp*100);note=(note?note+'; ':'')+t('recalc').replace('{r}',fmt(rs,0)).replace('{p}',fmt(sp,0));if(d.type==='photo')d.type='battery'}
+  d.f.note=note;
+}
+async function ask(p,blob){const o={modelTier:'default'};if(blob)o.images=[blob];const res=await S.sample(p,o),j=parseJSON(res&&res.text||'');return (j&&Array.isArray(j.records)?j.records:[]).filter(r=>r&&typeof r==='object'&&typeof r.type==='string').slice(0,25)}
+const errMsg=e=>e&&e.code==='rate_limited'?t('rate'):(e&&e.code&&t('err_'+e.code))||(t('read_fail')+(e&&e.code?' ('+e.code+')':''));
+let busy=0;function setBusy(d){busy=Math.max(0,busy+d);const el=$('#busy');el.hidden=!busy;el.textContent=busy?t('working'):''}
+const PERS=['charge','meter','trip','cost','battery','odo','photo'],VCTX={me:'me',car:'car',post:'care',chg:'chargers'};
+function ctxNow(){const v=view();return v==='care'?'post':v==='chargers'?'chg':v==='car'||(v==='me'&&S.myLoaded&&!S.my)?'car':'me'}
+function goTo(v){if(view()!==v)location.hash=v}
+const VINY={A:2010,B:2011,C:2012,D:2013,E:2014,F:2015,G:2016,H:2017,J:2018,K:2019,L:2020,M:2021,N:2022,P:2023,R:2024,S:2025,T:2026,V:2027,W:2028};
+function prefillCar(r){
+  const c=Object.assign({model:'Model Y',year:2026,variant:'',battery:'unknown',wheels:'',tires:'all',country:'',currency:myCur(),nick:'',share:false,sharePhotos:false},S.my||{});
+  const vin=typeof r.vin==='string'?r.vin.replace(/[^A-Za-z0-9]/g,'').toUpperCase():'';
+  let model=CARS[r.model]?r.model:null;if(!model&&vin.length===17)model={S:'Model S',X:'Model X','3':'Model 3',Y:'Model Y',C:'Cybertruck'}[vin[3]]||null;
+  if(model&&model!==c.model){c.model=model;c.variant=''}
+  let y=pn(r.year);if(!y&&vin.length===17)y=VINY[vin[9]]||null;if(y&&CARS[c.model].y.includes(y))c.year=y;
+  if(typeof r.variant==='string'&&CARS[c.model].v.includes(r.variant))c.variant=r.variant;
+  if(BATT.includes(r.battery))c.battery=r.battery;
+  const w=String(r.wheels||'').match(/(\d{2})/);if(w&&WHEELS.includes(w[1]+'"'))c.wheels=w[1]+'"';
+  if(TIRES.includes(r.tires))c.tires=r.tires;
+  if(S.my&&['model','year','variant','battery','wheels','tires'].every(k=>String(c[k])===String(S.my[k])))return false;
+  if(!$('#v-car').hidden){fillCarForm(c);S.formFilled=true}else{S.carPrefill=c;S.formFilled=false}
+  $('#carmsg').textContent=t('filled');return true;
+}
+function prefillPost(r,img){
+  const k=TOPICS.includes(r.topic)?r.topic:'tricks';S.openT.add(k);
+  const det=document.querySelector(`details.tp[data-topic="${k}"]`);if(!det)return;det.open=true;
+  const f=det.querySelector('form[data-pf]');f.closest('details').open=true;
+  const set=(n,v)=>{if(v!=null&&v!=='')f.elements[n].value=v};
+  set('title',typeof r.title==='string'?r.title.slice(0,120):'');set('where',typeof r.where==='string'?r.where.slice(0,100):'');
+  const cost=pn(r.cost);if(cost!=null)set('cost',String(cost));if(CURS.includes(r.currency))set('cur',r.currency);
+  const rt=pn(r.rating);if(rt>=1&&rt<=5)set('rating',String(Math.round(rt)));
+  const pts=Array.isArray(r.points)?r.points.filter(x=>typeof x==='string').join('\n'):typeof r.points==='string'?r.points:'';if(pts)set('points',pts.slice(0,2000));
+  if(img&&img.blob){S.pimg[k]=img.blob;const pv=f.querySelector('.pprev');pv.src=img.url;pv.hidden=false}
+  $('#postmsg').textContent=t('filled');
+}
+function prefillChg(r,img){
+  $('#cadd').open=true;const s=(id,v)=>{if(v!=null&&v!=='')$('#c-'+id).value=v},str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  s('name',str(r.name,80));s('city',str(r.city,50));s('country',str(r.country,40));if(NETS.includes(r.net))s('net',r.net);
+  const kw=pn(r.kw);if(kw!=null)s('kw',String(kw));const pr=pn(r.price);if(pr!=null)s('price',String(pr));if(CURS.includes(r.currency))s('cur',r.currency);
+  const rt=pn(r.rating);if(rt>=1&&rt<=5)s('rating',String(Math.round(rt)));s('text',str(r.text,1000));
+  if(img&&img.blob){S.cimg=img.blob;$('#c-prev').src=img.url;$('#c-prev').hidden=false}
+  $('#chgmsg').textContent=t('filled');
+}
+function route(recs,img,ctx){
+  const seenM=new Set();recs=recs.filter(r=>{if(r.type!=='meter')return true;const km=pn(r.km),kwh=pn(r.kwh);if(!km)return false;const k=km+'|'+kwh;if(seenM.has(k))return false;seenM.add(k);return true});
+  const pers=recs.filter(r=>PERS.includes(r.type)&&(img||r.type!=='photo')),car=recs.find(r=>r.type==='car'),post=recs.find(r=>r.type==='post'),chg=recs.find(r=>r.type==='charger'),tg=[];
+  if(pers.length){const ds=pers.map(r=>{const d=newDraft(r.type);d.img=img;fromRec(d,r);d.msg=t('check_hint');return d});D.unshift(...ds);renderDrafts();tg.push('me');if(S.auto)(async()=>{for(const d of ds)await saveDraft(d,true)})()}
+  if(car&&prefillCar(car))tg.push('car');
+  if(post){prefillPost(post,img);tg.push('post')}
+  if(chg){prefillChg(chg,img);tg.push('chg')}
+  if(!tg.length){if(img&&ctx==='me'){fallback(img,'me',t('nothing'))}toast(t('nothing'));return false}
+  const dest=tg.includes(ctx)?ctx:tg[0];goTo(VCTX[dest]);if(dest!=='me')toast(t('filled'));
+  const sel={me:'#drafts',car:'#carform',post:'details.tp[open] form[data-pf]',chg:'#cform'}[dest];
+  setTimeout(()=>{const x=document.querySelector(sel);if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},150);
+  return true;
+}
+function fallback(img,ctx,msg){
+  if(ctx==='chg'){$('#cadd').open=true;S.cimg=img.blob;$('#c-prev').src=img.url;$('#c-prev').hidden=false;$('#chgmsg').textContent=msg;return}
+  if(ctx==='car'){$('#carmsg').textContent=msg;return}
+  if(ctx==='post'){$('#postmsg').textContent=msg;return}
+  const d=newDraft(S.cat==='auto'?'charge':S.cat);d.img=img;d.msg=msg;D.unshift(d);renderDrafts();goTo('me');toast(msg);setTimeout(()=>{const x=$('#drafts');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},150);
+}
+async function handleFiles(files,ctx){
+  if(!S.uid){setStatus(t('st_nodb'));return}
+  for(const file of files){
+    const blob=await shrink(file),img={blob,url:URL.createObjectURL(blob)};
+    if(!S.sample||!S.sampleImg){fallback(img,ctx,t('no_ai'));continue}
+    setBusy(1);
+    try{route(await ask(routePrompt(ctx,'',true),blob),img,ctx)}
+    catch(e){fallback(img,ctx,errMsg(e))}
+    finally{setBusy(-1)}
+  }
+}
+async function handleText(text,ctx){
+  text=String(text||'').trim();if(!text)return false;
+  if(!S.uid){setStatus(t('st_nodb'));return false}
+  if(!S.sample){toast(t('no_ai'));return false}
+  setBusy(1);
+  try{return route(await ask(routePrompt(ctx,text,false)),null,ctx)}
+  catch(e){toast(errMsg(e));return false}
+  finally{setBusy(-1)}
+}
+function micErr(err){const c=err&&err.code;if(c==='not_granted'||c==='unavailable'){S.dict=null;$('#mic').hidden=true;$('#say-hint').hidden=true;$('#say-kbd').hidden=false}if(c&&c!=='stopped'&&c!=='dismissed')toast(t('mic_fail'))}
+function openAdd(){$('#sheet').hidden=true;$('#addsheet').hidden=false;$('#backdrop').hidden=false}
+function closeSheets(){$('#addsheet').hidden=true;if(!$('#sheet').hidden)closeSheet();$('#backdrop').hidden=true}
+function openSheet(){S.sheetCtx=ctxNow();$('#addsheet').hidden=true;$('#backdrop').hidden=false;$('#sheet').hidden=false;if(S.dict&&!S.dict.active())S.dict.start().catch(micErr);else $('#say-text').focus()}
+function closeSheet(){if(S.dict&&S.dict.active())S.dict.stop().catch(()=>{});$('#sheet').hidden=true;if($('#addsheet').hidden)$('#backdrop').hidden=true}
+const dupKey=x=>{const r=v=>num(v)?Math.round(v*100)/100:'';switch(x.type){case 'meter':return ['m',String(x.meter||'').toLowerCase().trim(),r(x.km),r(x.kwh)].join('|');case 'odo':return 'o|'+r(x.odometer_km);case 'charge':return ['c',x.date,r(x.kwh),r(x.cost)].join('|');case 'trip':return ['t',x.date,r(x.km),r(x.kwh),r(x.wh_km)].join('|');case 'battery':return ['b',x.date,r(x.health_pct),r(x.range_km),r(x.odometer_km)].join('|');case 'cost':return ['$',x.date,r(x.cost),r(x.kwh)].join('|');default:return null}};
+const CSVF=['date','type','meter','km','kwh','wh_km','temp_c','tires','odometer_km','cost','currency','location','soc_start','soc_end','health_pct','range_km','note'];
+async function download(name,text,type){const m=$('#dtmsg');if(S.dl){try{await S.dl.save({filename:name,data:text});m.textContent=t('dt_done')+': '+name}catch(e){m.textContent=e&&e.code==='declined'?'':t('st_err')+((e&&e.code)||errText(e))}return}
+  try{const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},2000);m.textContent=t('dt_done')+': '+name}catch(e){m.textContent=t('st_err')+errText(e)}}
+function exportCSV(){const dc=lang==='en'?'.':',',q=v=>{if(v==null||v==='')return '';if(typeof v==='number')return String(v).replace('.',dc);const x=String(v);return /[";\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const head=CSVF.map(k=>q(k==='type'?t('f_type'):(t(FL[k])||k))).join(';'),rows=sortedItems().map(x=>CSVF.map(k=>k==='type'?q(t('t_'+x.type)):q(x[k])).join(';'));
+  download('tesla-logbook-'+today()+'.csv','\ufeff'+[head].concat(rows).join('\r\n'),'text/csv;charset=utf-8')}
+function exportJSON(){download('tesla-logbook-backup-'+today()+'.json',JSON.stringify({app:'tesla-logbook',v:1,exported:new Date().toISOString(),car:S.my||null,items:S.items.map(x=>{const y=Object.assign({},x);delete y.asset;return y})}),'application/json')}
+async function importFile(f){
+  if(!f)return;if(!S.db||!S.uid){setStatus(t('st_nodb'));return}
+  let j=null;try{j=JSON.parse(await f.text())}catch(e){}
+  if(!j||j.app!=='tesla-logbook'||!Array.isArray(j.items)){$('#dtmsg').textContent=t('dt_bad');return}
+  try{
+    if(j.car&&typeof j.car==='object'&&!S.my&&CARS[j.car.model]){const car=Object.assign({},j.car,{share:false,sharePhotos:false,updated:Date.now()});await queue(()=>myRef().set(car));S.my=car}
+    const have=new Set(S.items.map(dupKey).filter(Boolean));let n=0;
+    for(const x of j.items.slice(0,5000)){
+      if(!x||typeof x!=='object'||!TYPES.includes(x.type))continue;
+      const rec={type:x.type,date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:today(),created:+x.created||Date.now(),updated:Date.now()};
+      for(const k of FIELDS[x.type]){if(k==='date')continue;if(NUMF.includes(k)){const v=pn(x[k]);if(v!=null)rec[k]=rd(v,2)}else if(x[k]!=null&&x[k]!=='')rec[k]=String(x[k]).slice(0,140)}
+      const k=dupKey(rec);if(k&&have.has(k))continue;if(k)have.add(k);
+      const id=typeof x.id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(x.id)&&!S.items.some(y=>y.id===x.id)?x.id:null;
+      await queue(()=>(id?itemsCol().doc(id):itemsCol().doc()).set(rec));n++}
+    const m=t('dt_ok').replace('{n}',n);$('#dtmsg').textContent=m;toast(m);schedulePublish();
+  }catch(e){$('#dtmsg').textContent=t('st_err')+errText(e)}
+}
+async function saveDraft(d,quiet){
+  if(!d||d.status==='saving')return;collect(d);
+  const rec={type:d.type,date:/^\d{4}-\d{2}-\d{2}$/.test(d.f.date||'')?d.f.date:today(),created:d.created||Date.now(),updated:Date.now()};
+  for(const k of FIELDS[d.type]){if(k==='date')continue;if(NUMF.includes(k)){const v=pn(d.f[k]);if(v!=null)rec[k]=rd(v,2)}else if(d.f[k])rec[k]=String(d.f[k]).slice(0,140)}
+  if(d.type==='trip'){if(rec.wh_km==null&&num(rec.km)&&num(rec.kwh)&&rec.km>0)rec.wh_km=rd(rec.kwh/rec.km*1000,1);if(rec.kwh==null&&num(rec.km)&&num(rec.wh_km))rec.kwh=rd(rec.km*rec.wh_km/1000,2)}
+  if(d.type!=='photo'&&!NUMF.some(k=>num(rec[k]))){d.msg=t('need_val');renderDraft(d);return}
+  if(!d.editId){const k=dupKey(rec);if(k&&S.items.some(x=>dupKey(x)===k)){removeDraft(d);toast(t('dup'));return}}
+  d.status='saving';renderDraft(d);
+  try{
+    let asset=d.asset||null;if(d.img&&d.img.blob&&(S.attach||d.type==='photo')){const id=await upload(d.img);if(id)asset=id}
+    if(asset)rec.asset=asset;
+    const ref=d.editId?itemsCol().doc(d.editId):itemsCol().doc();
+    await queue(()=>ref.set(rec));
+    removeDraft(d);toast(t('saved_n').replace('{x}',t('t_'+rec.type)+(summary(rec)?' · '+summary(rec):'')));schedulePublish();
+  }catch(e){d.status='ready';d.msg=t('st_err')+errText(e);renderDraft(d);toast(d.msg)}
+}
+function editItem(id){
+  const it=S.items.find(x=>x.id===id);if(!it)return;
+  const d=newDraft(TYPES.includes(it.type)?it.type:'charge');d.editId=id;d.created=it.created;
+  for(const k of NUMF.concat(['date','currency','location','note','tires','meter']))if(it[k]!=null)d.f[k]=it[k];
+  if(it.asset){d.asset=it.asset;d.img={asset:it.asset,url:TLAPI.assetUrl(it.asset)}}
+  D.unshift(d);renderDrafts();goTo('me');setTimeout(()=>$('#drafts').scrollIntoView({behavior:'smooth',block:'center'}),150);
+}
+async function delItem(b){
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=t('del2');setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.textContent=t('del')}},4000);return}
+  b.disabled=true;try{await queue(()=>itemsCol().doc(b.dataset.id).delete());schedulePublish()}catch(e){setStatus(t('st_err')+errText(e));b.disabled=false}
+}
+
+/* ---------- owners ---------- */
+const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function renderOwners(){
+  const my=S.my;
+  if(S.f.model===null&&S.myLoaded){S.f.model=my?my.model:'all';S.f.variant=my?my.variant:'all'}
+  const fm=S.f.model||'all',models=['all',...Object.keys(CARS)],m=CARS[fm];
+  $('#f-model').innerHTML=opts(models,fm,x=>x==='all'?t('all'):x);
+  $('#f-year').innerHTML=opts(['all',...(m?m.y:[])],S.f.year,x=>x==='all'?t('all'):x);
+  $('#f-variant').innerHTML=opts(['all',...(m?m.v.concat('other'):[])],S.f.variant,x=>x==='all'?t('all'):x==='other'?t('other'):x);
+  $('#sharestate').textContent=my?(my.share?t('shared_on'):t('shared_off')):'';
+  const rows=[...S.cars].map(([id,c])=>Object.assign({id},c)).filter(c=>c&&c.stats&&c.stats.n>0&&(fm==='all'||c.model===fm)&&(S.f.year==='all'||String(c.year)===String(S.f.year))&&(S.f.variant==='all'||c.variant===S.f.variant));
+  rows.sort((a,b)=>(num(a.stats.whkm)?a.stats.whkm:1e9)-(num(b.stats.whkm)?b.stats.whkm:1e9));
+  const cur=myCur(),mine=rows.find(r=>r.id===S.uid),ranked=rows.filter(r=>num(r.stats.whkm)),ri=ranked.findIndex(r=>r.id===S.uid);
+  $('#rankn').textContent=ri>=0?'#'+(ri+1):'—';$('#rankt').textContent=ri>=0?t('rank').replace('{n}',ranked.length):rows.length?rows.length+' '+t('cars_n'):'';
+  const met=(lab,key,dec,lowGood,filter,note)=>{const rs=rows.filter(r=>num(r.stats[key])&&(!filter||filter(r))),vs=rs.map(r=>r.stats[key]);const best=vs.length?(lowGood?Math.min(...vs):Math.max(...vs)):null,worst=vs.length?(lowGood?Math.max(...vs):Math.min(...vs)):null,y=mine&&num(mine.stats[key])&&(!filter||filter(mine))?mine.stats[key]:null;
+    return `<div class="met"><h3>${esc(t(lab))}</h3><dl><dt>${esc(t('avg'))}</dt><dd>${esc(fmt(avgOf(vs),dec))}</dd><dt>${esc(t('best'))}</dt><dd>${esc(fmt(best,dec))}</dd><dt>${esc(t('worst'))}</dt><dd>${esc(fmt(worst,dec))}</dd><dt>${esc(t('you'))}</dt><dd class="you">${esc(fmt(y,dec))}</dd></dl><p class="muted">${esc(vs.length+' '+t('cars_n'))}${note?' · '+esc(note):''}</p></div>`};
+  $('#mets').innerHTML=rows.length?met('g_whkm','whkm',0,true)+met('g_price','price',2,true,r=>r.currency===cur,t('cur_note').replace('{c}',cur))+met('g_range','range',0,false)+met('g_health','health',1,false)+met('g_cap','cap',1,false):`<p class="muted">${esc(t('own_empty'))}</p>`;
+  const grp=(keys,get,lab)=>keys.map(k=>{const vs=rows.map(r=>get(r,k)).filter(num);return {l:lab(k),v:vs.length?avgOf(vs):null,n:vs.length?vs.length+' '+t('cars_n'):''}});
+  bars($('#g-season'),grp(['w','m','s'],(r,k)=>r.stats.seasons&&r.stats.seasons[k],k=>t({w:'season_w',m:'season_m',s:'season_s'}[k])),'Wh/km',true);
+  bars($('#g-tires'),grp(TIRES,(r,k)=>r.stats.tires&&r.stats.tires[k],k=>t('tire_'+k)),'Wh/km',true);
+  const wk=[...new Set(rows.map(r=>r.wheels).filter(Boolean))].sort();
+  bars($('#g-wheels'),grp(wk,(r,k)=>r.wheels===k?r.stats.whkm:null,k=>k==='other'?t('other'):k),'Wh/km',true);
+  scatter($('#g-scatter'),rows);
+  $('#otable').innerHTML=rows.length?`<thead><tr><th>#</th><th>${esc(t('col_owner'))}</th><th>${esc(t('col_car'))}</th><th>Wh/km</th><th>${esc(t('g_price'))}</th><th>100 km</th><th>${esc(t('g_range'))}</th><th>${esc(t('s_health'))}</th><th>${esc(t('col_n'))}</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.id===S.uid?'me':''}"><td class="n">${i+1}</td><td>${esc(r.nick||'—')}${r.id===S.uid?' · '+esc(t('you')):''}</td><td>${esc(r.model)} ${esc(r.year)} · ${esc(r.variant==='other'?t('other'):r.variant)}${r.wheels?' · '+esc(r.wheels):''}</td><td class="n">${esc(fmt(r.stats.whkm,0))}</td><td class="n">${esc(fmt(r.stats.price,2))} ${esc(r.currency||'')}</td><td class="n">${esc(fmt(r.stats.c100,2))} ${esc(r.currency||'')}</td><td class="n">${esc(fmt(r.stats.range,0))}</td><td class="n">${esc(fmt(r.stats.health,1))}</td><td class="n">${esc(fmt(r.stats.n,0))}</td><td><button class="btn ghost" data-act="open" data-id="${esc(r.id)}">${esc(t('open'))}</button></td></tr>`).join('')}</tbody>`:'';
+}
+function scatter(el,rows){
+  const pts=rows.map(r=>({x:r.stats.odo||r.stats.km,y:r.stats.range,me:r.id===S.uid,nick:r.nick})).filter(p=>num(p.x)&&num(p.y)&&p.y>0&&p.x>=0);
+  if(!pts.length){el.innerHTML=`<p class="muted">${esc(t('ch_none'))}</p>`;return}
+  const W=360,H=220,L=40,B=26,T=10,R=12,mx=Math.max(1000,...pts.map(p=>p.x))*1.08,ys=pts.map(p=>p.y),y0=Math.max(0,Math.floor(Math.min(...ys)*.9/10)*10),y1=Math.ceil(Math.max(...ys)*1.05/10)*10;
+  const X=v=>L+(W-L-R)*v/mx,Y=v=>T+(H-T-B)*(1-(v-y0)/((y1-y0)||1)),dot=(p,r,f,o)=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${r}" fill="${f}" opacity="${o}"><title>${esc((p.me?t('you'):(p.nick||'—'))+': '+fmt(p.y,0)+' km · '+fmt(p.x,0)+' km')}</title></circle>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(t('sc_h'))}">`+[0,1,2,3].map(i=>{const v=mx/1.08*i/3;return `<text x="${X(v).toFixed(1)}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--grey)">${esc(fmt(Math.round(v/100)*100,0))}</text>`}).join('')+[y0,(y0+y1)/2,y1].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--grey)">${esc(fmt(v,0))}</text>`).join('')+pts.filter(p=>!p.me).map(p=>dot(p,4.5,'var(--ink)',.5)).join('')+pts.filter(p=>p.me).map(p=>dot(p,7,'var(--red)',1)).join('')+`</svg><p class="muted">km · <b style="color:var(--red)">●</b> ${esc(t('you'))} · ${pts.length} ${esc(t('cars_n'))}</p>`;
+}
+function openOwner(id){
+  const c=S.cars.get(id),box=$('#their');if(!c){box.hidden=true;return}
+  const s=c.stats||{};box.hidden=false;
+  box.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${esc(c.nick||'—')} · ${esc(c.model)} ${esc(c.year)} · ${esc(c.variant==='other'?t('other'):c.variant)}</h3><button class="btn ghost" data-act="closeo">${esc(t('close'))}</button></div><p class="muted">${esc([c.battery&&c.battery!=='unknown'?c.battery:'',c.wheels,c.tires?t('tire_'+c.tires):'',c.country].filter(Boolean).join(' · '))}</p><div class="figs"><div class="fig key"><b>${esc(fmt(s.whkm,0))}<small>Wh/km</small></b><span>${esc(t('s_whkm'))}</span></div><div class="fig"><b>${esc(fmt(s.c100,2))}<small>${esc(c.currency||'')}</small></b><span>${esc(t('s_c100'))}</span></div><div class="fig"><b>${esc(fmt(s.range,0))}<small>km</small></b><span>${esc(t('s_range'))}</span></div><div class="fig"><b>${esc(fmt(s.health,1))}<small>%</small></b><span>${esc(t('s_health'))}</span></div></div>${Array.isArray(c.photos)&&c.photos.length?`<div class="gal">${c.photos.slice(0,12).map(a=>`<img ${AS(a)} alt="" loading="lazy">`).join('')}</div>`:''}`;
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- care topics ---------- */
+function buildTopics(){
+  $('#topics').innerHTML=TOPICS.map(k=>`<details class="tp" data-topic="${k}"${S.openT.has(k)?' open':''}><summary><span>${esc(t('tp_'+k))}</span><span class="cnt" id="cnt-${k}"></span></summary>
+  <details class="wo" style="margin:0 0 6px"><summary class="btn ghost" style="width:max-content;list-style:none">${esc(t('p_add'))}</summary>
+  <form class="pform" data-pf="${k}"><img class="pprev wide" alt="" hidden><label class="wide"><span>${esc(t('p_title'))}</span><input name="title" maxlength="120"></label><label><span>${esc(t('p_where'))}</span><input name="where" maxlength="100"></label><label><span>${esc(t('p_cost'))}</span><input name="cost" inputmode="decimal"></label><label><span>${esc(t('f_currency'))}</span><select name="cur">${opts(CURS,myCur())}</select></label><label><span>${esc(t('p_rating'))}</span><select name="rating"><option value="">—</option>${opts([5,4,3,2,1],'',x=>stars(x))}</select></label><label class="wide"><span>${esc(t('p_points'))}</span><textarea name="points" maxlength="2000"></textarea></label><div class="wide row"><button class="btn red" type="submit">${esc(t('p_send'))}</button><span class="muted">${esc(t('p_public'))}</span></div></form></details>
+  <div class="posts" id="pl-${k}"></div></details>`).join('');
+  renderPosts();
+}
+function renderPosts(){
+  for(const k of TOPICS){
+    const ps=S.posts.filter(p=>p.topic===k).sort((a,b)=>(b.created||0)-(a.created||0)),el=$('#pl-'+k);if(!el)continue;
+    $('#cnt-'+k).textContent=ps.length?String(ps.length):'';
+    el.innerHTML=ps.length?ps.map(p=>{const pts=String(p.points||'').split('\n').map(s=>s.replace(/^[-•*\s]+/,'').trim()).filter(Boolean);
+      return `<article class="post"><h4>${esc(p.title||pts[0]||'')}</h4><div class="meta">${p.rating?`<span class="stars">${esc(stars(p.rating))}</span> · `:''}${num(p.cost)?esc(fmt(p.cost,2)+' '+(p.cur||''))+' · ':''}${p.where?esc(p.where)+' · ':''}${esc(t('by'))} ${esc(p.nick||'—')} · ${esc(fd(p.date))}</div>${p.photo?`<img class="pimgv" ${AS(p.photo)} alt="" loading="lazy">`:''}${pts.length?`<ul>${pts.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}${p.uid===S.uid?`<div class="row wo" style="margin-top:6px"><button class="btn ghost" data-act="pdel" data-kind="posts" data-id="${esc(p.id)}">${esc(t('del'))}</button></div>`:''}</article>`}).join(''):`<p class="muted">${esc(t('p_empty'))}</p>`;
+  }
+}
+async function pushList(col,item,removeId){
+  const ref=S.db.doc(col+'/'+S.uid),s=await ref.get();
+  if(s.metadata&&s.metadata.fromCache)throw {message:t('st_stale')};
+  const cur=s.exists?s.data():{},list=(Array.isArray(cur.list)?cur.list:[]).filter(x=>x&&x.id!==removeId);
+  if(item)list.push(item);
+  await queue(()=>ref.set({nick:(S.my&&S.my.nick)||'',list,updated:Date.now()}));
+}
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('form[data-pf]');if(!f)return;e.preventDefault();
+  if(!S.db||!S.uid){setStatus(t('st_nodb'));return}
+  const v=n=>f.elements[n].value.trim(),title=v('title').slice(0,120),points=v('points').slice(0,2000);
+  if(!title&&!points){toast(t('p_need'));return}
+  const b=f.querySelector('button[type=submit]');b.disabled=true;
+  let photo=null;const pb=S.pimg[f.dataset.pf];if(pb&&S.assets){try{photo=(await S.assets.upload(pb)).id}catch(err){}}
+  try{await pushList('posts',{id:rid(),photo,topic:f.dataset.pf,title,where:v('where').slice(0,100),cost:pn(v('cost')),cur:v('cur'),rating:pn(v('rating')),points,date:today(),created:Date.now()});f.reset();delete S.pimg[f.dataset.pf];f.querySelector('.pprev').hidden=true;$('#postmsg').textContent='';toast(t('saved'))}
+  catch(err){setStatus(t('st_err')+errText(err))}finally{b.disabled=false}
+});
+
+/* ---------- chargers ---------- */
+function renderChargers(){
+  const q=($('#c-search').value||'').trim().toLowerCase();
+  const list=S.chg.filter(c=>!q||[c.name,c.city,c.country,c.net].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.rating||0)-(a.rating||0)||(num(a.price)?a.price:1e9)-(num(b.price)?b.price:1e9));
+  $('#clist').innerHTML=list.length?list.map(c=>`<article class="post"><h4>${esc(c.name)}</h4><div class="meta">${esc([c.city,c.country,c.net==='other'?t('other'):c.net].filter(Boolean).join(' · '))}</div><div class="meta">${c.rating?`<span class="stars">${esc(stars(c.rating))}</span> · `:''}${num(c.kw)?esc(fmt(c.kw,0))+' kW · ':''}${num(c.price)?esc(fmt(c.price,2)+' '+(c.cur||'')+'/kWh')+' · ':''}${esc(t('by'))} ${esc(c.nick||'—')} · ${esc(fd(c.date))}</div>${c.photo?`<img class="pimgv" ${AS(c.photo)} alt="" loading="lazy">`:''}${c.text?`<p>${esc(c.text)}</p>`:''}${c.uid===S.uid?`<div class="row wo" style="margin-top:6px"><button class="btn ghost" data-act="pdel" data-kind="chargers" data-id="${esc(c.id)}">${esc(t('del'))}</button></div>`:''}</article>`).join(''):`<p class="muted">${esc(t('c_empty'))}</p>`;
+}
+$('#c-search').addEventListener('input',renderChargers);
+$('#cform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!S.db||!S.uid){setStatus(t('st_nodb'));return}
+  const g=id=>$('#c-'+id).value.trim(),name=g('name').slice(0,80),city=g('city').slice(0,50);
+  if(!name||!city){toast(t('c_need'));return}
+  const b=e.target.querySelector('button[type=submit]');b.disabled=true;
+  let photo=null;if(S.cimg&&S.assets){try{photo=(await S.assets.upload(S.cimg)).id}catch(err){}}
+  try{await pushList('chargers',{id:rid(),photo,name,city,country:g('country').slice(0,40),net:g('net'),kw:pn(g('kw')),price:pn(g('price')),cur:g('cur'),rating:pn(g('rating')),text:g('text').slice(0,1000),date:today(),created:Date.now()});
+    ['name','city','kw','price','text'].forEach(k=>$('#c-'+k).value='');S.cimg=null;$('#c-prev').hidden=true;$('#chgmsg').textContent='';toast(t('saved'))}
+  catch(err){setStatus(t('st_err')+errText(err))}finally{b.disabled=false}
+});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const lab=e.target.closest('[data-ctx]');if(lab){S.ctx=lab.dataset.ctx==='view'?ctxNow():lab.dataset.ctx;if(lab.closest('#addsheet'))setTimeout(closeSheets,0)}
+  const lf=e.target.closest('[data-logf]');if(lf){S.logf=lf.dataset.logf;renderLog();return}
+  const b=e.target.closest('[data-act],[data-cat]');if(!b)return;
+  if(b.dataset.act==='addsheet'){openAdd();return}
+  if(b.dataset.act==='closesheets'){closeSheets();return}
+  if(b.dataset.act==='refuse'){$('#c-cap').value=String(b.dataset.cap);return}
+  if(b.dataset.act==='expcsv'){exportCSV();return}
+  if(b.dataset.act==='expjson'){exportJSON();return}
+  if(b.dataset.act==='mic'){if(!S.dict)return;if(S.dict.active()){S.dict.stop().catch(()=>{});return}S.dict.start().catch(micErr);return}
+  if(b.dataset.act==='sheet'){openSheet();return}
+  if(b.dataset.act==='sheetclose'){closeSheet();return}
+  if(b.dataset.act==='saysend'){b.disabled=true;(async()=>{if(S.dict&&S.dict.active())await S.dict.stop().catch(()=>{});const ok=await handleText($('#say-text').value,S.sheetCtx);if(ok){$('#say-text').value='';closeSheet()}b.disabled=false})();return}
+  if(b.dataset.cat){S.cat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+  const card=b.closest('.draft'),d=card&&D.find(x=>x.key===card.dataset.key),a=b.dataset.act;
+  if(a==='manual'){closeSheets();goTo('me');const n=newDraft(S.cat==='auto'?'charge':S.cat);D.unshift(n);renderDrafts();setTimeout(()=>$('#drafts').scrollIntoView({behavior:'smooth',block:'center'}),150)}
+  else if(a==='dsave')saveDraft(d);
+  else if(a==='ddel')removeDraft(d);
+  else if(a==='saveall')(async()=>{for(const x of D.filter(y=>y.status==='ready'))await saveDraft(x)})();
+  else if(a==='edit')editItem(b.dataset.id);
+  else if(a==='del')delItem(b);
+  else if(a==='open')openOwner(b.dataset.id);
+  else if(a==='closeo')$('#their').hidden=true;
+  else if(a==='pdel'){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=t('del2');return}b.disabled=true;pushList(b.dataset.kind,null,b.dataset.id).catch(err=>{setStatus(t('st_err')+errText(err));b.disabled=false})}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='snap'){const fs=[...el.files];el.value='';handleFiles(fs,S.ctx||ctxNow());S.ctx=null;return}
+  if(el.id==='lang'){D.forEach(collect);lang=el.value;ls.set('tl-lang',lang);applyLang();renderAll();renderDrafts();if(view()==='car'){S.formFilled=false;renderView()}return}
+  if(el.dataset.dk==='type'){const card=el.closest('.draft'),d=D.find(x=>x.key===card.dataset.key);if(d){collect(d);d.type=el.value;renderDraft(d)}return}
+  if(el.id==='c-model'){subCar();renderRef();return}
+  if(el.id==='impf'){importFile(el.files&&el.files[0]);el.value='';return}
+  if(el.id==='o-auto'){S.auto=el.checked;ls.set('tl-auto',el.checked?'1':'0');return}
+  if(el.id==='o-attach'){S.attach=el.checked;ls.set('tl-attach',el.checked?'1':'0');return}
+  if(el.dataset.f){S.f[el.dataset.f]=el.value;if(el.dataset.f==='model'){S.f.year='all';S.f.variant='all'}renderOwners()}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.tp[data-topic]')){d.open?S.openT.add(d.dataset.topic):S.openT.delete(d.dataset.topic)}},true);
+window.addEventListener('hashchange',()=>{renderView();window.scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
+
+function renderAll(){renderView();renderMe();renderOwners();renderPosts();renderChargers()}
+
+/* ---------- start ---------- */
+async function init(){
+  const c=window.TLAPI;if(!c||!c.use){document.body.classList.add('nodb');setStatus(t('st_nodb'));return}
+  const [db,user,assets,sample,dict]=await Promise.all(['db','user','assets','sample','dictation'].map(n=>c.use(n).catch(()=>null)));
+  S.db=db;S.assets=assets;S.sample=sample;S.dict=dict;
+  c.use('downloads').then(x=>{S.dl=x||null}).catch(()=>{S.dl=null});
+  if(dict){$('#mic').hidden=false;$('#say-hint').hidden=false;$('#say-kbd').hidden=true;dict.onPartial(({text})=>{$('#say-partial').textContent=text||''});dict.onFinal(({text})=>{const ta=$('#say-text');ta.value=ta.value?ta.value+text:String(text||'').trimStart()});dict.onState(({state,reason})=>{const on=state!=='idle';$('#mic span').textContent=t(on?'mic_stop':'mic');$('#mic').classList.toggle('red',on);$('#say-state').textContent=state==='listening'?t('listening'):'';if(!on){$('#say-partial').textContent='';if(reason&&!['stopped','viewer_stopped','hidden','time_limit'].includes(reason))micErr({code:reason})}})}
+  if(user){try{S.uid=await user.id()}catch(e){}try{const w=await user.can('data.write');S.ro=w===false}catch(e){}}
+  if(sample){try{const lim=await sample.limits();S.sampleImg=!(lim&&lim.images===false)}catch(e){S.sampleImg=true}}
+  renderDiag();
+  if(!db||!S.uid){document.body.classList.add('nodb');setStatus(t('st_nodb'));renderAll();return}
+  if(S.ro)document.body.classList.add('ro');
+  setStatus(t('st_loading'));
+  const timer=setTimeout(()=>{if(!S.myLoaded)setStatus(t('st_slow'))},10000);
+  const fail=()=>{clearTimeout(timer);setStatus(t('st_slow'))};
+  myRef().onSnapshot(s=>{if(s.metadata.fromCache&&!s.exists&&!S.myLoaded)return;S.my=s.exists?Object.assign({},s.data()):null;S.myLoaded=true;clearTimeout(timer);if(S.statusMsg===t('st_loading')||S.statusMsg===t('st_slow'))setStatus('');renderAll()},fail);
+  itemsCol().onSnapshot(s=>{S.items=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderMe()},()=>{});
+  db.collection('cars').onSnapshot(s=>{S.cars=new Map(s.docs.map(d=>[d.id,d.data()]));renderOwners()},()=>{});
+  db.collection('posts').onSnapshot(s=>{S.posts=s.docs.flatMap(d=>{const x=d.data()||{};return (Array.isArray(x.list)?x.list:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({},p,{uid:d.id,nick:x.nick}))});renderPosts()},()=>{});
+  db.collection('chargers').onSnapshot(s=>{S.chg=s.docs.flatMap(d=>{const x=d.data()||{};return (Array.isArray(x.list)?x.list:[]).filter(p=>p&&typeof p==='object').map(p=>Object.assign({},p,{uid:d.id,nick:x.nick}))});renderChargers()},()=>{});
+}
+applyLang();renderDrafts();renderAll();init();
+}
+</script>
+<script src="app-pwa.js"></script>
+</body>
+</html>

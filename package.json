@@ -1,0 +1,18 @@
+{
+  "name": "tesla-logbook-pwa",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node tests/ai-handler.test.mjs && node tests/web.test.mjs",
+    "sync": "node -e \"require('fs').copyFileSync('web/ai-providers.js','supabase/functions/_shared/ai-providers.js')\"",
+    "vendor": "node -e \"require('fs').copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','web/vendor/supabase.js')\"",
+    "dev": "npx --yes http-server web -p 5173 -c-1",
+    "deploy:function": "npx supabase functions deploy ai-read --use-api",
+    "db:push": "npx supabase db push"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "jsdom": "^24.1.3"
+  }
+}
