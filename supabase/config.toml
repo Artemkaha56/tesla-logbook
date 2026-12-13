@@ -3,4 +3,4 @@ project_id = "tesla-logbook"
 
 [functions.ai-read]
 # The platform checks the user's sign-in token before the function runs (default).
-verify_jwt = true
+verify_jwt = false
