@@ -1,11 +1,6 @@
 // Tests the ai-read Edge Function logic with a fake network (no real keys, no Supabase).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { makeHandler } from '../supabase/functions/ai-read/handler.js';
-
-assert.equal(readFileSync(new URL('../web/ai-providers.js', import.meta.url), 'utf8'),
-  readFileSync(new URL('../supabase/functions/_shared/ai-providers.js', import.meta.url), 'utf8'),
-  'web/ai-providers.js and supabase/functions/_shared/ai-providers.js must be identical (run: npm run sync)');
 
 const IMG = { data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', media_type: 'image/png' };
 const okText = '{"records":[{"type":"charge","kwh":38.4}]}';
@@ -72,10 +67,10 @@ let n = 0; const ok = (name) => { n++; console.log('ok', n, name); };
   assert.equal(r.j.provider, 'gemini'); assert.equal(r.j.model, 'gemini-x'); assert.ok(net.calls.some((c) => c.url.includes('/models/gemini-x:generateContent')));
   ok('AI_PROVIDERS order and GEMINI_MODEL');
 }
-{ // user picks ChatGPT, server has it
+{ // users cannot pick the provider: the owner's order wins
   const net = fakeNet(); const env = { ...baseEnv, ANTHROPIC_API_KEY: 'sk-ant-1234567890', OPENAI_API_KEY: 'sk-1234567890' };
   const r = await run(env, net, { prompt: 'read', image: IMG, provider: 'openai' });
-  assert.equal(r.j.provider, 'openai'); ok('user choice ChatGPT goes first');
+  assert.equal(r.j.provider, 'anthropic'); ok('provider sent by a user is ignored — owner order wins');
 }
 { // fallback when Claude fails; error text must not leak keys
   const net = fakeNet({ fail: { anthropic: 529 } }); const env = { ...baseEnv, ANTHROPIC_API_KEY: 'sk-ant-1234567890', OPENAI_API_KEY: 'sk-1234567890' };
@@ -95,17 +90,12 @@ let n = 0; const ok = (name) => { n++; console.log('ok', n, name); };
   assert.ok(!net.calls.some((c) => c.url.includes('openai'))); ok('daily limit → 429 without calling AI');
   const q = net.calls.find((c) => c.url.endsWith('/rpc/ai_quota_take')); assert.equal(JSON.parse(q.init.body).max_per_day, 5);
 }
-{ // own key: no quota, no server key used
+{ // keys sent by a user are ignored: owner's key is used and the daily limit counts
   const net = fakeNet(); const env = { ...baseEnv, ANTHROPIC_API_KEY: 'sk-ant-SERVER-1234567890' };
   const r = await run(env, net, { prompt: 'read', image: IMG, keys: { gemini: 'AIza-own-1234567890' }, models: { gemini: 'gemini-own' } });
-  assert.equal(r.status, 200); assert.equal(r.j.provider, 'gemini'); assert.equal(r.j.own, true); assert.equal(r.j.model, 'gemini-own');
-  assert.ok(!net.calls.some((c) => c.url.includes('ai_quota'))); assert.ok(!net.calls.some((c) => c.url.includes('anthropic')));
-  ok('own Gemini key: used alone, no daily limit');
-}
-{ // own key fails → no silent fallback to server keys
-  const net = fakeNet({ fail: { openai: 401 } }); const env = { ...baseEnv, ANTHROPIC_API_KEY: 'sk-ant-SERVER-1234567890' };
-  const r = await run(env, net, { prompt: 'read', keys: { openai: 'sk-own-1234567890' } });
-  assert.equal(r.status, 502); assert.ok(!net.calls.some((c) => c.url.includes('anthropic'))); ok('bad own key → 502, server key not used');
+  assert.equal(r.status, 200); assert.equal(r.j.provider, 'anthropic'); assert.equal(r.j.own, undefined);
+  assert.ok(!net.calls.some((c) => c.url.includes('generativelanguage'))); assert.ok(net.calls.some((c) => c.url.endsWith('/rpc/ai_quota_take')));
+  ok('keys sent by a user are ignored — only the owner key is used, daily limit applies');
 }
 { // text only (no image) for all three formats
   for (const p of ['anthropic', 'openai', 'gemini']) {

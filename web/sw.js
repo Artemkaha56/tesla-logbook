@@ -2,7 +2,7 @@
    Requests to Supabase and AI services are never cached. */
 const CACHE = 'tl-v1';
 const CORE = [
-  './', 'index.html', 'config.js', 'api.js', 'app-pwa.js', 'ai-providers.js', 'i18n-pwa.js', 'vendor/supabase.js',
+  './', 'index.html', 'config.js', 'api.js', 'app-pwa.js', 'i18n-pwa.js', 'vendor/supabase.js',
   'fonts/archivo.css', 'fonts/archivo-latin-wdth-normal.woff2', 'fonts/archivo-latin-ext-wdth-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'manifest.webmanifest', 'privacy.html',
 ];

@@ -2,11 +2,11 @@
    Gives the page the same small interface it had inside Claude (db / user / assets / sample / dictation).
    Two modes:
      cloud — config.js has supabaseUrl + supabaseKey: Supabase account, database, photo storage, AI via the ai-read function
-     local — no config: everything stays in this browser; AI works with the user's own key */
+     local — no config: everything stays in this browser, without AI (preview only).
+   AI keys live only on the server (the owner sets them); users never enter or send keys. */
 (function () {
   'use strict';
   const cfg = window.TL_CONFIG || {};
-  const P = window.TLAIProviders;
   const cloud = !!(cfg.supabaseUrl && cfg.supabaseKey && window.supabase && window.supabase.createClient);
   const sb = cloud ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -203,16 +203,8 @@
   const scheduleHydrate = () => { if (!hydT) hydT = setTimeout(hydrate, 30); };
   new MutationObserver(scheduleHydrate).observe(document.documentElement, { childList: true, subtree: true });
 
-  /* ---------------- AI ---------------- */
-  const AIK = 'tl-ai';
-  const ai = {
-    get() {
-      try { const s = JSON.parse(localStorage.getItem(AIK) || '{}'); return { provider: s.provider || 'auto', keys: s.keys || {}, models: s.models || {} }; }
-      catch (e) { return { provider: 'auto', keys: {}, models: {} }; }
-    },
-    set(s) { localStorage.setItem(AIK, JSON.stringify({ provider: s.provider || 'auto', keys: s.keys || {}, models: s.models || {} })); },
-    last: null,
-  };
+  /* ---------------- AI (owner's keys on the server) ---------------- */
+  const ai = { last: null };
   async function b64(blob) {
     const a = new Uint8Array(await blob.arrayBuffer());
     let s = '';
@@ -220,28 +212,18 @@
     return btoa(s);
   }
   async function sampleCall(prompt, o) {
+    if (!cloud) throw coded('no_server');
     o = o || {};
-    const s = ai.get(), blob = o.images && o.images[0];
+    const blob = o.images && o.images[0];
     const image = blob ? { data: await b64(blob), media_type: ['image/png', 'image/webp'].includes(blob.type) ? blob.type : 'image/jpeg' } : null;
-    const keys = {}, models = {};
-    for (const p of P.PROVIDERS) { if (s.keys[p]) keys[p] = s.keys[p]; if (s.models[p]) models[p] = s.models[p]; }
-    if (cloud) {
-      const { data, error } = await sb.functions.invoke('ai-read', { body: { prompt, image, provider: s.provider, keys, models } });
-      if (error) {
-        let code = 'ai_failed', det;
-        try { const j = await error.context.json(); code = j.error || code; det = j.details; } catch (e) { if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') code = 'network'; }
-        throw coded(code, det);
-      }
-      ai.last = { provider: data.provider, model: data.model, left: data.left, own: !!data.own };
-      return { text: data.text };
+    const { data, error } = await sb.functions.invoke('ai-read', { body: { prompt, image } });
+    if (error) {
+      let code = 'ai_failed', det;
+      try { const j = await error.context.json(); code = j.error || code; det = j.details; } catch (e) { if (error.name === 'FunctionsFetchError' || error.name === 'FunctionsRelayError') code = 'network'; }
+      throw coded(code, det);
     }
-    if (!Object.keys(keys).length) throw coded('no_ai_key');
-    const order = s.provider !== 'auto' && keys[s.provider] ? [s.provider, ...P.PROVIDERS.filter((p) => p !== s.provider)] : P.PROVIDERS;
-    try {
-      const r = await P.callFirst(order, { keys, models, prompt, image, browser: true });
-      ai.last = { provider: r.provider, model: r.model, own: true };
-      return { text: r.text };
-    } catch (e) { throw coded('ai_failed', e.errors); }
+    ai.last = { provider: data.provider, model: data.model, left: data.left };
+    return { text: data.text };
   }
   const sample = Object.assign((p, o) => sampleCall(p, o), { limits: async () => ({ images: true }) });
 
@@ -327,5 +309,5 @@
     throw coded('unknown');
   }
 
-  window.TLAPI = { mode: cloud ? 'cloud' : 'local', use, ai, account, assetUrl, providers: P, supabase: sb, _hydrate: hydrate };
+  window.TLAPI = { mode: cloud ? 'cloud' : 'local', use, ai, account, assetUrl, supabase: sb, _hydrate: hydrate };
 })();

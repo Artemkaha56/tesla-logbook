@@ -50,63 +50,34 @@ const say = async (d, text, ms = 500) => {
   await sleep(ms);
 };
 
-/* ---------- 1. Local mode (no server), own ChatGPT key ---------- */
+/* ---------- 1. Local mode (no server): preview without AI, no key fields for users ---------- */
 {
   const calls = [];
   const { w, d, errors } = await open({}, (w) => {
-    w.fetch = async (url, init) => {
-      calls.push({ url, init });
-      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(CHARGE) } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
-    };
+    w.fetch = async (url) => { calls.push(url); return new Response('{}', { status: 200 }); };
+    w.localStorage.setItem('tldoc:data/users/local/car/items/x1', JSON.stringify({ type: 'charge', date: '2026-12-01', kwh: 20, created: 1 }));
   });
   assert.equal(w.TLAPI.mode, 'local');
   assert.ok(d.getElementById('auth').hidden, 'no sign-in screen in local mode');
   ok('local mode starts without sign-in');
 
-  // No key yet → clear message, nothing saved
   await say(d, 'зарядил дома 38,4 кВт·ч за 96,5 крон');
-  assert.equal(calls.length, 0);
-  assert.match(d.getElementById('toast').textContent, /ключ|key|nøgle/i);
-  ok('without a key: asks to add one');
+  assert.equal(calls.length, 0, 'no AI call from the browser');
+  assert.match(d.getElementById('toast').textContent, /сервер|server/i);
+  ok('local mode: no AI in the browser, clear “fill in by hand” message');
 
-  // Save own key in settings
   w.location.hash = 'car'; await sleep(200);
-  d.getElementById('ai-prov').value = 'openai';
-  d.getElementById('ai-k-openai').value = 'sk-test-1234567890';
-  d.getElementById('aiform').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
-  const s = JSON.parse(w.localStorage.getItem('tl-ai'));
-  assert.equal(s.provider, 'openai'); assert.equal(s.keys.openai, 'sk-test-1234567890');
-  ok('own key saved on the device');
+  assert.equal(d.querySelectorAll('#ai-prov, [id^="ai-k-"], #aiset').length, 0);
+  assert.equal(w.localStorage.getItem('tl-ai'), null);
+  ok('settings have no AI choice and no key fields for users');
 
-  await say(d, 'зарядил дома 38,4 кВт·ч за 96,5 крон', 900);
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://api.openai.com/v1/chat/completions');
-  assert.equal(calls[0].init.headers.authorization, 'Bearer sk-test-1234567890');
-  const allKeys = []; for (let i = 0; i < w.localStorage.length; i++) allKeys.push(w.localStorage.key(i));
-  if (process.env.DBG) console.log('keys', allKeys, '| toast', d.getElementById('toast').textContent, '| drafts', (d.getElementById('drafts') || {}).textContent, '| auto', w.localStorage.getItem('tl-auto'));
-  const items = allKeys.filter((k) => k.startsWith('tldoc:data/users/local/car/items/'));
-  assert.equal(items.length, 1, 'one charge saved');
-  const it = JSON.parse(w.localStorage.getItem(items[0]));
-  assert.equal(it.type, 'charge'); assert.equal(it.kwh, 38.4);
-  ok('text → ChatGPT → charge saved locally (' + it.kwh + ' kWh)');
-  assert.match(d.body.textContent, /38,4|38\.4/);
-  ok('entry shown on the page');
-
-  // AI test button
-  d.getElementById('ai-test').click(); await sleep(300);
-  assert.match(d.getElementById('ai-msg').textContent, /ChatGPT/);
-  ok('“Test” button reports ChatGPT works');
-
-  // Language switch updates new texts
   const lang = d.getElementById('lang'); lang.value = 'da'; lang.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(100);
-  assert.equal(d.querySelector('#aiset h2').textContent, 'Aflæsning (AI)');
-  assert.equal(d.getElementById('ai-prov').options[0].textContent, 'Auto');
+  assert.equal(d.querySelector('#accset h2').textContent, 'Konto');
   const vis = d.body.cloneNode(true); vis.querySelectorAll('script,style').forEach((e) => e.remove());
   assert.ok(!/Claude (læser|klarer|finder|sorterer)/.test(vis.textContent), 'no "Claude does it" texts left');
   assert.match(vis.textContent, /AI’en/);
   ok('Danish: new texts translated, no leftover “Claude …” wording');
 
-  // Delete my data
   d.getElementById('acc-del').click(); await sleep(200);
   { const k2 = []; for (let i = 0; i < w.localStorage.length; i++) k2.push(w.localStorage.key(i)); assert.equal(k2.filter((k) => k.startsWith('tldoc:')).length, 0); }
   ok('“Delete my data” clears local entries');
@@ -173,7 +144,8 @@ const say = async (d, text, ms = 500) => {
   ok('signed in: app opens');
 
   await say(d, 'зарядил дома 38,4 кВт·ч за 96,5 крон', 900);
-  assert.equal(invoked.length, 1); assert.equal(invoked[0].name, 'ai-read'); assert.equal(invoked[0].body.provider, 'auto');
+  assert.equal(invoked.length, 1); assert.equal(invoked[0].name, 'ai-read');
+  assert.deepEqual(Object.keys(invoked[0].body).sort(), ['image', 'prompt'], 'only the text/photo is sent — no keys, no provider');
   const paths = [...rows.keys()];
   assert.ok(paths.some((p) => p.startsWith('data/users/u-123/car/items/')), 'item stored under the user');
   ok('text → ai-read function → charge stored in Supabase under the user');

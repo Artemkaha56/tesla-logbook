@@ -275,27 +275,7 @@ details.tp>summary::after{content:"+";font-size:30px;line-height:1;color:var(--r
   <input class="vh" type="file" id="impf" accept="application/json,.json">
   <p class="say" id="dtmsg" role="status"></p>
 </div></section>
-<section id="aiset"><div class="w">
-  <style>#aiset details{margin-top:6px}#aiset summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}#accset .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}</style>
-  <h2 data-i="ai_h">Распознавание (ИИ)</h2><p data-i="ai_p"></p>
-  <p class="say" id="ai-local" hidden data-i="ai_local"></p>
-  <form class="cform" id="aiform">
-    <label class="wide"><span data-i="ai_pick">Какой ИИ</span><select id="ai-prov"></select></label>
-    <details class="wide" id="ai-own"><summary data-i="ai_own">Свои ключи</summary>
-      <p class="muted" data-i="ai_own_p"></p>
-      <div class="cform" style="margin-top:8px">
-        <label><span>Claude</span><input id="ai-k-anthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
-        <label><span data-i="ai_model">Модель</span><input id="ai-m-anthropic" autocomplete="off" spellcheck="false"></label>
-        <label><span>ChatGPT</span><input id="ai-k-openai" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…"></label>
-        <label><span data-i="ai_model">Модель</span><input id="ai-m-openai" autocomplete="off" spellcheck="false"></label>
-        <label><span>Gemini</span><input id="ai-k-gemini" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
-        <label><span data-i="ai_model">Модель</span><input id="ai-m-gemini" autocomplete="off" spellcheck="false"></label>
-      </div>
-    </details>
-    <div class="wide row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn red" type="submit" data-i="ai_save">Сохранить</button><button class="btn ghost" type="button" id="ai-test" data-i="ai_test">Проверить</button></div>
-    <p class="say wide" id="ai-msg" role="status"></p>
-  </form>
-</div></section>
+<style>#accset .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}</style>
 <section id="accset"><div class="w">
   <h2 data-i="acc_h">Аккаунт</h2>
   <p id="acc-who"></p><p class="muted" id="acc-local" hidden data-i="mode_local"></p>
@@ -347,7 +327,6 @@ details.tp>summary::after{content:"+";font-size:30px;line-height:1;color:var(--r
 
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="ai-providers.js"></script>
 <script src="i18n-pwa.js"></script>
 <script src="api.js"></script>
 <script>

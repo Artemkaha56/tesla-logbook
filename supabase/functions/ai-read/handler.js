@@ -4,9 +4,8 @@
 //   ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY   — any one is enough
 //   AI_PROVIDERS   order to try, e.g. "anthropic,openai,gemini" (default)
 //   ANTHROPIC_MODEL / OPENAI_MODEL / GEMINI_MODEL       — optional model names
-//   DAILY_LIMIT    AI requests per user per day on the server keys (default 50)
-// A user may also send their own key (stored only in their browser); then server keys
-// and the daily limit are not used.
+//   DAILY_LIMIT    AI requests per user per day (default 50)
+// Only the owner's server keys are used. Users never send or see AI keys.
 import '../_shared/ai-providers.js';
 
 const P = globalThis.TLAIProviders;
@@ -69,34 +68,7 @@ export function makeHandler({ env, fetchFn = fetch }) {
       }
       image = { data: d, media_type: m };
     }
-    const wanted = P.PROVIDERS.includes(body.provider) ? body.provider : 'auto';
-
-    // 1) The user's own keys
-    const own = {};
-    for (const p of P.PROVIDERS) {
-      const k = body.keys && body.keys[p];
-      if (typeof k === 'string' && k.trim().length >= 10 && k.length < 400) own[p] = k.trim();
-    }
-    const ownModels = {};
-    for (const p of P.PROVIDERS) {
-      const m = body.models && body.models[p];
-      if (typeof m === 'string' && /^[A-Za-z0-9._:\-\/]{2,80}$/.test(m)) ownModels[p] = m;
-    }
-    const order = (list, first) => (first !== 'auto' && list.includes(first) ? [first, ...list.filter((p) => p !== first)] : list);
-
-    if (Object.keys(own).length) {
-      const models = {};
-      for (const p of P.PROVIDERS) models[p] = ownModels[p] || env(P.MODEL_ENV[p]) || P.DEFAULT_MODELS[p];
-      const list = order(P.PROVIDERS.filter((p) => own[p]), wanted);
-      try {
-        const r = await P.callFirst(list, { keys: own, models, prompt, image, fetchFn });
-        return json(200, { text: r.text, provider: r.provider, model: r.model, own: true });
-      } catch (e) {
-        return json(502, { error: 'ai_failed', details: e.errors || [] });
-      }
-    }
-
-    // 2) Server keys with a daily limit
+    // Owner's server keys with a daily limit per user
     const keys = {};
     for (const p of P.PROVIDERS) { const k = env(P.KEY_ENV[p]); if (k) keys[p] = k; }
     const configured = (env('AI_PROVIDERS') || P.PROVIDERS.join(','))
@@ -117,7 +89,7 @@ export function makeHandler({ env, fetchFn = fetch }) {
     if (typeof left === 'number' && left < 0) return json(429, { error: 'daily_limit', limit });
 
     try {
-      const r = await P.callFirst(order(configured, wanted), { keys, models, prompt, image, fetchFn });
+      const r = await P.callFirst(configured, { keys, models, prompt, image, fetchFn });
       return json(200, { text: r.text, provider: r.provider, model: r.model, left });
     } catch (e) {
       try { await fetchFn(base + '/rest/v1/rpc/ai_quota_refund', { method: 'POST', headers: sbHeaders, body: '{}' }); } catch (x) { /* ignore */ }
