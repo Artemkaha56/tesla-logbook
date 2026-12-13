@@ -27,11 +27,74 @@
     authPromise = (async () => {
       if (!cloud) { uid = 'local'; return; }
       const { data } = await sb.auth.getSession();
-      if (data && data.session) { uid = data.session.user.id; email = data.session.user.email || ''; return; }
+      if (data && data.session) {
+        uid = data.session.user.id; email = data.session.user.email || '';
+        if (await needCode()) { document.body.classList.add('authon'); $('auth').hidden = false; $('authform').hidden = true; await showCode(); }
+        return;
+      }
       await showAuth();
     })();
     return authPromise;
   }
+
+  /* two-step sign-in: a code from an authenticator app (TOTP) */
+  async function needCode() {
+    try {
+      const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      return !!data && data.currentLevel === 'aal1' && data.nextLevel === 'aal2';
+    } catch (e) { return false; }
+  }
+  const codeOf = (v) => String(v || '').replace(/\D/g, '').slice(0, 6);
+  function showCode() {
+    return new Promise((resolve) => {
+      const box = $('auth'), form = $('mfaform'), msg = $('mf-msg'), go = $('mf-go'), inp = $('mf-code');
+      $('authform').hidden = true; form.hidden = false; inp.value = ''; msg.textContent = '';
+      setTimeout(() => inp.focus(), 50);
+      $('mf-out').onclick = () => sb.auth.signOut().finally(() => location.reload());
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const code = codeOf(inp.value);
+        if (code.length !== 6) { msg.textContent = tr('mfa_bad'); return; }
+        go.disabled = true; msg.textContent = tr('auth_wait');
+        try {
+          const { data } = await sb.auth.mfa.listFactors();
+          const f = data && data.totp && data.totp[0];
+          if (!f) throw new Error('no factor');
+          const r = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code });
+          if (r.error) throw r.error;
+          form.hidden = true; box.hidden = true; document.body.classList.remove('authon'); msg.textContent = '';
+          resolve();
+        } catch (err) {
+          msg.textContent = tr('mfa_wrong'); inp.select();
+        } finally { go.disabled = false; }
+      };
+    });
+  }
+  const mfa = {
+    async on() {
+      if (!cloud) return false;
+      const { data, error } = await sb.auth.mfa.listFactors();
+      if (error) throw wrap(error);
+      return !!(data && data.totp && data.totp.length);
+    },
+    async start() {
+      const { data } = await sb.auth.mfa.listFactors();
+      for (const f of (data && data.all) || []) if (f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id });
+      const r = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Carlogbog', friendlyName: 'Carlogbog ' + makeId().slice(-6) });
+      if (r.error) throw wrap(r.error);
+      return { id: r.data.id, qr: r.data.totp.qr_code, secret: r.data.totp.secret };
+    },
+    async confirm(id, code) {
+      const r = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: codeOf(code) });
+      if (r.error) throw wrap(r.error);
+    },
+    async cancel(id) { try { await sb.auth.mfa.unenroll({ factorId: id }); } catch (e) { /* ignore */ } },
+    async off() {
+      const { data } = await sb.auth.mfa.listFactors();
+      for (const f of (data && data.totp) || []) { const r = await sb.auth.mfa.unenroll({ factorId: f.id }); if (r.error) throw wrap(r.error); }
+      await sb.auth.refreshSession();
+    },
+  };
   if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && uid) location.reload(); });
 
   function showAuth() {
@@ -52,8 +115,10 @@
           if (r.error) throw r.error;
           if (!r.data.session) { msg.textContent = tr('auth_mail'); signup = false; label(); return; }
           uid = r.data.session.user.id; email = r.data.session.user.email || em;
-          box.hidden = true; document.body.classList.remove('authon'); msg.textContent = '';
+          msg.textContent = '';
           document.removeEventListener('tl-lang', label);
+          if (await needCode()) { await showCode(); resolve(); return; }
+          box.hidden = true; document.body.classList.remove('authon');
           resolve();
         } catch (err) {
           msg.textContent = tr('auth_err') + ((err && err.message) || err);
@@ -278,6 +343,7 @@
   /* ---------------- account ---------------- */
   const account = {
     email: () => email,
+    mfa,
     async signOut() { if (sb) await sb.auth.signOut(); location.reload(); },
     async deleteMyData() {
       if (cloud) {

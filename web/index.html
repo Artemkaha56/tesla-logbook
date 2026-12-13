@@ -60,7 +60,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </nav>
 
 <div id="auth" class="w" hidden>
-<style>body.authon main,body.authon .tabs,body.authon footer,body.authon .gear{display:none!important}#auth{padding-top:28px;padding-bottom:48px}#authform{display:grid;gap:14px;max-width:440px}#authform .row{display:flex;gap:10px;flex-wrap:wrap}.feat{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}.feat li{position:relative;padding-left:30px;font-size:17px;line-height:1.4}.feat li::before{content:'';position:absolute;left:0;top:.35em;width:16px;height:16px;background:var(--red)}</style>
+<style>body.authon main,body.authon .tabs,body.authon footer,body.authon .gear{display:none!important}#auth{padding-top:28px;padding-bottom:48px}#authform,#mfaform{display:grid;gap:14px;max-width:440px}#authform .row,#mfaform .row{display:flex;gap:10px;flex-wrap:wrap}.feat{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}.feat li{position:relative;padding-left:30px;font-size:17px;line-height:1.4}.feat li::before{content:'';position:absolute;left:0;top:.35em;width:16px;height:16px;background:var(--red)}</style>
 <form id="authform" novalidate>
   <h2 data-i="auth_h">Вход</h2>
   <ul class="feat"><li data-i="auth_f1"></li><li data-i="auth_f2"></li><li data-i="auth_f3"></li><li data-i="auth_f4"></li></ul>
@@ -70,6 +70,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   <div class="row"><button class="btn red" type="submit" id="au-go">Войти</button><button class="btn ghost" type="button" id="au-mode">Создать аккаунт</button></div>
   <p class="say" id="au-msg" role="status"></p>
   <p class="muted"><a href="privacy.html" data-i="priv_link">Конфиденциальность</a></p>
+</form>
+<form id="mfaform" hidden novalidate>
+  <h2 data-i="mfa_h">Двухшаговый вход</h2>
+  <p data-i="mfa_ask"></p>
+  <label><span data-i="mfa_code">Код</span><input id="mf-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+  <div class="row"><button class="btn red" type="submit" id="mf-go" data-i="mfa_go">Подтвердить</button><button class="btn ghost" type="button" id="mf-out" data-i="acc_out">Выйти</button></div>
+  <p class="say" id="mf-msg" role="status"></p>
 </form>
 </div>
 <main>
@@ -278,9 +285,10 @@ details.tp>summary::after{content:"+";font-size:30px;line-height:1;color:var(--r
   <input class="vh" type="file" id="impf" accept="application/json,.json">
   <p class="say" id="dtmsg" role="status"></p>
 </div></section>
-<style>#accset .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}</style>
+<style>#accset .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#mfaset{margin-top:28px;max-width:440px}#mfaset label{display:grid;gap:6px;margin-top:12px}#mfa-qr{display:block;margin:12px 0;background:#fff}#mfa-sec{word-break:break-all}</style>
 <section id="adminset" hidden><div class="w">
   <h2 data-i="adm_h">Панель владельца</h2>
+  <p class="say" id="adm-mfa" hidden data-i="adm_mfa"></p>
   <div class="figs" id="admfigs"></div>
   <p class="muted" data-i="adm_note"></p>
 </div></section>
@@ -289,6 +297,19 @@ details.tp>summary::after{content:"+";font-size:30px;line-height:1;color:var(--r
   <p id="acc-who"></p><p class="muted" id="acc-local" hidden data-i="mode_local"></p>
   <div class="row"><button class="btn" type="button" id="inst" hidden data-i="install">Установить</button><button class="btn ghost" type="button" id="acc-out" data-i="acc_out">Выйти</button><button class="btn ghost" type="button" id="acc-del" data-i="acc_del">Удалить мои данные</button><a class="btn ghost" href="privacy.html" data-i="priv_link">Конфиденциальность</a></div>
   <p class="muted" id="inst-ios" hidden data-i="install_ios"></p>
+  <div id="mfaset" hidden>
+    <h3 data-i="mfa_h">Двухшаговый вход</h3>
+    <p id="mfa-st"></p>
+    <div class="row"><button class="btn" type="button" id="mfa-on" data-i="mfa_on">Включить</button><button class="btn ghost" type="button" id="mfa-off" hidden data-i="mfa_off">Выключить</button></div>
+    <div id="mfa-new" hidden>
+      <p data-i="mfa_scan"></p>
+      <img id="mfa-qr" alt="" width="200" height="200">
+      <p class="muted"><span data-i="mfa_secret">Или введите ключ вручную:</span> <code id="mfa-sec"></code></p>
+      <label><span data-i="mfa_code">Код</span><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <div class="row"><button class="btn red" type="button" id="mfa-ok" data-i="mfa_go">Подтвердить</button><button class="btn ghost" type="button" id="mfa-cancel" data-i="mfa_cancel">Отмена</button></div>
+    </div>
+    <p class="say" id="mfa-msg" role="status"></p>
+  </div>
 </div></section>
 </div>
 </main>

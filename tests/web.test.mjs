@@ -22,6 +22,7 @@ class Loader extends ResourceLoader {
 }
 
 async function open(over, setup) {
+  over = Object.assign({ 'config.js': 'window.TL_CONFIG={};' }, over); // tests never use the real project settings
   const errors = [];
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => { if (!/Could not load link|not implemented|Could not parse CSS/i.test(e.message)) errors.push(e.message); });
@@ -49,6 +50,21 @@ const say = async (d, text, ms = 500) => {
   d.querySelector('[data-act=saysend]').click();
   await sleep(ms);
 };
+
+// Fake two-step sign-in (TOTP) for the fake Supabase: right code is 123456.
+function fakeMfa(st) {
+  const totp = () => st.factors.filter((f) => f.status === 'verified');
+  return {
+    getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: st.aal, nextLevel: totp().length ? 'aal2' : st.aal }, error: null }),
+    listFactors: async () => ({ data: { all: st.factors.slice(), totp: totp() }, error: null }),
+    enroll: async () => { const f = { id: 'f' + (st.factors.length + 1), status: 'unverified', factor_type: 'totp' }; st.factors.push(f); return { data: { id: f.id, totp: { qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg"/>', secret: 'JBSWY3DPEHPK3PXP' } }, error: null }; },
+    challengeAndVerify: async ({ factorId, code }) => {
+      if (code !== '123456') return { data: null, error: { message: 'Invalid TOTP code entered' } };
+      st.factors.find((f) => f.id === factorId).status = 'verified'; st.aal = 'aal2'; return { data: {}, error: null };
+    },
+    unenroll: async ({ factorId }) => { st.factors = st.factors.filter((f) => f.id !== factorId); return { data: {}, error: null }; },
+  };
+}
 
 /* ---------- 1. Local mode (no server): preview without AI, no key fields for users ---------- */
 {
@@ -90,6 +106,7 @@ const say = async (d, text, ms = 500) => {
 /* ---------- 2. Cloud mode with a fake Supabase ---------- */
 {
   const rows = new Map(); const invoked = []; const uploads = []; let signed = false; let nextReply = CHARGE;
+  const mfaSt = { aal: 'aal1', factors: [] };
   const session = { user: { id: 'u-123', email: 'artem@example.com' } };
   const query = () => {
     const st = { f: [], op: 'select', range: null, single: false, payload: null };
@@ -114,6 +131,7 @@ const say = async (d, text, ms = 500) => {
       signInWithPassword: async ({ password }) => (password === 'secret1' ? (signed = true, { data: { session }, error: null }) : { data: { session: null }, error: { message: 'Invalid login credentials' } }),
       signUp: async () => ({ data: { session: null }, error: null }),
       onAuthStateChange() {}, signOut: async () => {},
+      mfa: fakeMfa(mfaSt), refreshSession: async () => ({ data: {}, error: null }),
     },
     from: () => query(),
     storage: { from: () => ({
@@ -173,8 +191,85 @@ const say = async (d, text, ms = 500) => {
   assert.ok(!d.getElementById('adminset').hidden, 'owner panel visible for the owner');
   assert.match(d.getElementById('admfigs').textContent, /321/); assert.match(d.getElementById('admfigs').textContent, /17/);
   ok('owner panel: users, entries and AI use today (only for the owner)');
+
+  assert.ok(!d.getElementById('mfaset').hidden); assert.match(d.getElementById('mfa-st').textContent, /Выключен|^Off/);
+  d.getElementById('mfa-on').click(); await sleep(150);
+  assert.ok(!d.getElementById('mfa-new').hidden, 'QR step shown');
+  assert.match(d.getElementById('mfa-qr').getAttribute('src'), /^data:image\/svg/); assert.equal(d.getElementById('mfa-sec').textContent, 'JBSWY3DPEHPK3PXP');
+  d.getElementById('mfa-code').value = '111111'; d.getElementById('mfa-ok').click(); await sleep(150);
+  assert.match(d.getElementById('mfa-msg').textContent, /не подошёл|didn’t work/);
+  d.getElementById('mfa-code').value = '123 456'; d.getElementById('mfa-ok').click(); await sleep(150);
+  assert.match(d.getElementById('mfa-st').textContent, /Включён|^On:/); assert.ok(d.getElementById('mfa-new').hidden); assert.ok(!d.getElementById('mfa-off').hidden);
+  assert.equal(mfaSt.factors.filter((f) => f.status === 'verified').length, 1);
+  ok('two-step sign-in: QR + key shown, wrong code refused, right code turns it on');
+  d.getElementById('mfa-off').click(); await sleep(150);
+  assert.equal(mfaSt.factors.length, 0); assert.match(d.getElementById('mfa-st').textContent, /Выключен|^Off/);
+  ok('two-step sign-in can be turned off again');
   assert.deepEqual(errors, []);
   ok('no script errors (cloud)');
+  w.close();
+}
+
+/* ---------- 2b. Sign-in with two-step code; owner panel needs the code step ---------- */
+{
+  const mfaSt = { aal: 'aal1', factors: [{ id: 'f1', status: 'verified', factor_type: 'totp' }] };
+  const session = { user: { id: 'u-9', email: 'owner@example.com' } };
+  let signed = false;
+  const empty = () => { const api = { select: () => api, eq: () => api, order: () => api, range: () => api, maybeSingle: () => api, upsert: () => api, delete: () => api, then: (r, j) => Promise.resolve({ data: [], error: null }).then(r, j) }; return api; };
+  const fake = {
+    auth: {
+      getSession: async () => ({ data: { session: signed ? session : null } }),
+      signInWithPassword: async () => { signed = true; return { data: { session }, error: null }; },
+      signUp: async () => ({ data: { session: null }, error: null }), onAuthStateChange() {}, signOut: async () => {},
+      mfa: fakeMfa(mfaSt), refreshSession: async () => ({ data: {}, error: null }),
+    },
+    from: () => empty(),
+    storage: { from: () => ({ list: async () => ({ data: [], error: null }), createSignedUrls: async () => ({ data: [], error: null }) }) },
+    functions: { invoke: async () => ({ data: null, error: null }) },
+    rpc: async (name) => (name === 'admin_stats' ? { data: mfaSt.aal === 'aal2' ? { users: 3, mfa_users: 1 } : { need_mfa: true }, error: null } : { data: 0, error: null }),
+  };
+  const { w, d, errors } = await open({
+    'config.js': 'window.TL_CONFIG={supabaseUrl:"https://demo.supabase.co",supabaseKey:"sb_publishable_test"};',
+    'vendor/supabase.js': 'window.supabase={createClient:function(){return window.__fake}};',
+  }, (w) => { w.__fake = fake; });
+  d.getElementById('au-email').value = 'owner@example.com'; d.getElementById('au-pass').value = 'secret1';
+  d.getElementById('authform').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await sleep(300);
+  assert.ok(!d.getElementById('auth').hidden, 'still on the sign-in screen'); assert.ok(d.getElementById('authform').hidden); assert.ok(!d.getElementById('mfaform').hidden);
+  ok('password right → code step asked before the app opens');
+  d.getElementById('mf-code').value = '000000';
+  d.getElementById('mfaform').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await sleep(200);
+  assert.match(d.getElementById('mf-msg').textContent, /не подошёл|didn’t work/); assert.ok(!d.getElementById('auth').hidden);
+  d.getElementById('mf-code').value = '123456';
+  d.getElementById('mfaform').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); await sleep(600);
+  assert.ok(d.getElementById('auth').hidden); assert.ok(!d.body.classList.contains('authon'));
+  ok('wrong code refused, right code opens the app');
+  w.location.hash = 'car'; await sleep(400);
+  assert.ok(!d.getElementById('adminset').hidden); assert.ok(d.getElementById('adm-mfa').hidden); assert.match(d.getElementById('admfigs').textContent, /С двухшаговым входом|With two-step sign-in/);
+  assert.match(d.getElementById('mfa-st').textContent, /Включён|^On:/);
+  ok('after the code step: owner panel shows totals incl. users with two-step sign-in');
+  assert.deepEqual(errors, []);
+  ok('no script errors (two-step sign-in)');
+  w.close();
+}
+{
+  // Reopening with a saved password-only session: code step comes first; owner panel tells the owner what to do.
+  const mfaSt = { aal: 'aal1', factors: [] };
+  const session = { user: { id: 'u-9', email: 'owner@example.com' } };
+  const empty = () => { const api = { select: () => api, eq: () => api, order: () => api, range: () => api, maybeSingle: () => api, upsert: () => api, delete: () => api, then: (r, j) => Promise.resolve({ data: [], error: null }).then(r, j) }; return api; };
+  const fake = {
+    auth: { getSession: async () => ({ data: { session } }), onAuthStateChange() {}, signOut: async () => {}, mfa: fakeMfa(mfaSt), refreshSession: async () => ({ data: {}, error: null }) },
+    from: () => empty(), storage: { from: () => ({ list: async () => ({ data: [], error: null }), createSignedUrls: async () => ({ data: [], error: null }) }) },
+    functions: { invoke: async () => ({ data: null, error: null }) },
+    rpc: async (name) => (name === 'admin_stats' ? { data: { need_mfa: true }, error: null } : { data: 0, error: null }),
+  };
+  const { w, d, errors } = await open({
+    'config.js': 'window.TL_CONFIG={supabaseUrl:"https://demo.supabase.co",supabaseKey:"sb_publishable_test"};',
+    'vendor/supabase.js': 'window.supabase={createClient:function(){return window.__fake}};',
+  }, (w) => { w.__fake = fake; });
+  w.location.hash = 'car'; await sleep(400);
+  assert.ok(!d.getElementById('adminset').hidden); assert.ok(!d.getElementById('adm-mfa').hidden); assert.equal(d.getElementById('admfigs').textContent, '');
+  ok('owner without two-step sign-in: panel asks to turn it on, shows no numbers');
+  assert.deepEqual(errors, []);
   w.close();
 }
 

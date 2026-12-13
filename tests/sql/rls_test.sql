@@ -64,6 +64,7 @@ reset role;
 insert into public.app_admins (user_id) values (:'B');
 set role authenticated;
 set request.jwt.claim.sub = :'B';
+set request.jwt.claims = '{"aal":"aal2"}';
 select case when (admin_stats() ->> 'users')::int = 2 and (admin_stats() ->> 'cars')::int = 1 and (admin_stats() ->> 'entries')::int = 1 and (admin_stats() ->> 'ai_today')::int = 1 then 'PASS' else 'FAIL: ' || admin_stats()::text end as "owner sees totals";
 set request.jwt.claim.sub = :'A';
 select case when admin_stats() is null then 'PASS' else 'FAIL' end as "other user still gets nothing";
