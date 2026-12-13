@@ -372,6 +372,11 @@ function fakeMfa(st) {
   // 285 charging + 4000 + 6000 = 10 285 DKK; odometer 9000 → 9873 = 873 km → 1178,12 DKK per 100 km
   assert.match(exn, /10\s?285 DKK/); assert.match(exn, /1\s?178,12 DKK на 100 км/);
   ok('all car costs: charging + tyres + insurance = 10 285 DKK for 12 months, per 100 km shown');
+  assert.ok(d.querySelector('#vmoney svg'), 'money ring drawn'); assert.match(d.getElementById('vmoney').textContent.replace(/\s/g, ''), /10285/);
+  assert.ok(d.querySelector('#vcum svg path'), 'running total drawn');
+  assert.equal(d.querySelectorAll('#vprice circle').length, 3, 'one dot per charge with a price');
+  assert.ok(d.querySelector('#bgauge svg'), 'battery health gauge drawn');
+  ok('charts: money ring 10 285 DKK, running total, price per kWh dots, battery gauge');
 
   w.location.hash = 'owners'; await sleep(400);
   const sc = d.getElementById('g-scatter');
