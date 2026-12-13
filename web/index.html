@@ -100,8 +100,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0 12px}.fg .wide{grid-column:1/-1}
 .say{color:var(--red);font-weight:700;margin:10px 0 0}.say:empty{display:none}
 .pprev{width:120px;height:90px;object-fit:cover;display:block}.pimgv{width:140px;height:105px;object-fit:cover;display:block;margin-top:8px;background:var(--soft)}
-.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));border-top:2px solid var(--ink);margin-top:16px}
-.fig{padding:14px 12px 16px 0;border-bottom:1px solid var(--line)}.fig b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(34px,5.5vw,56px);line-height:1;font-variant-numeric:tabular-nums}.fig b small{font-size:15px;font-weight:600;margin-left:5px}.fig span{font-size:14px;color:var(--grey)}.fig.key b{color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));column-gap:18px;border-top:2px solid var(--ink);margin-top:16px}
+.fig{min-width:0;padding:14px 0 16px;border-bottom:1px solid var(--line)}.fig b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,50px);line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.fig b small{display:inline-block;white-space:nowrap;font-size:15px;font-weight:600;margin-left:5px}.fig span{font-size:14px;color:var(--grey)}.fig.key b{color:var(--red)}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px}
 .charts h3{border-top:5px solid var(--ink);padding-top:8px;margin-bottom:12px}
 .bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bt{display:flex;align-items:center;gap:8px}.bt i{display:block;height:22px;min-width:3px;background:var(--ink)}.bt i.hi{background:var(--red)}.bt em{font-style:normal;font-weight:700;white-space:nowrap}
@@ -534,6 +534,7 @@ const med=a=>{const x=a.filter(num).sort((p,q)=>p-q);if(!x.length)return null;co
 const SPECS=[{"m": "Model Y", "n": "Long Range AWD (LG M48)", "p": "08.2021–01.2022", "cap": 72.0, "w": null, "u": "https://ev-database.org/car/1182/Tesla-Model-Y-Long-Range-Dual-Motor"}, {"m": "Model Y", "n": "Long Range AWD", "p": "02.2022–02.2025", "cap": 75.0, "w": "533–542", "u": "https://ev-database.org/car/1619/Tesla-Model-Y-Long-Range-Dual-Motor"}, {"m": "Model Y", "n": "RWD (CATL)", "p": "11.2022–01.2025", "cap": 57.0, "w": null, "u": "https://ev-database.org/car/1743/Tesla-Model-Y-RWD"}, {"m": "Model Y", "n": "RWD (BYD)", "p": "11.2022–01.2025", "cap": 57.5, "w": "430–455", "u": "https://ev-database.org/imp/car/1974/Tesla-Model-Y"}, {"m": "Model Y", "n": "RWD (Juniper)", "p": "02.2025–12.2025", "cap": 60.0, "w": null, "u": "https://ev-database.org/car/3103/Tesla-Model-Y-RWD"}, {"m": "Model Y", "n": "RWD (Juniper)", "p": "10.2025–", "cap": 60.0, "w": "534", "u": "https://ev-database.org/car/3362/Tesla-Model-Y-RWD"}, {"m": "Model Y", "n": "Long Range RWD (Juniper)", "p": "02.2025–12.2025", "cap": 75.0, "w": "621", "u": "https://ev-database.org/car/3120/Tesla-Model-Y-Long-Range-RWD"}, {"m": "Model Y", "n": "Premium RWD (Juniper)", "p": "10.2025–", "cap": 75.0, "w": "622", "u": "https://ev-database.org/car/3363/Tesla-Model-Y-Premium-RWD"}, {"m": "Model Y", "n": "Long Range RWD (Juniper, Tesla 4680)", "p": "12.2025–04.2026", "cap": 74.0, "w": "657", "u": "https://ev-database.org/imp/car/3417/Tesla-Model-Y-Long-Range-RWD"}, {"m": "Model 3", "n": "Long Range AWD (LG M50)", "p": "11.2021–10.2023", "cap": 75.0, "w": "602–615", "u": "https://ev-database.org/car/1591/Tesla-Model-3-Long-Range-AWD"}, {"m": "Model 3", "n": "Long Range AWD (Highland)", "p": "10.2023–10.2025", "cap": 75.0, "w": null, "u": "https://ev-database.org/uk/car/1992/Tesla-Model-3-Long-Range-AWD"}, {"m": "Model 3", "n": "Long Range AWD (Highland)", "p": "10.2025–12.2025", "cap": 79.0, "w": "716", "u": "https://ev-database.org/car/3331/Tesla-Model-3-Long-Range-AWD"}, {"m": "Model 3", "n": "Premium AWD (Highland)", "p": "10.2026–", "cap": 79.0, "w": null, "u": "https://ev-database.org/imp/car/3842/Tesla-Model-3-Premium-AWD"}, {"m": "Model 3", "n": "Performance (Highland)", "p": "04.2024–10.2025", "cap": 75.0, "w": null, "u": "https://ev-database.org/car/2188/Tesla-Model-3-Performance"}, {"m": "Model 3", "n": "Performance (Highland)", "p": "10.2025–", "cap": 79.0, "w": "571", "u": "https://ev-database.org/car/3332/Tesla-Model-3-Performance"}];/* EV Database estimates of usable capacity and WLTP range, checked 2026-12-13 */
 
 const fmt=(v,d=1)=>num(v)?new Intl.NumberFormat(LOC[lang],{maximumFractionDigits:d}).format(v):'—';
+const fmtF=(v,d)=>num(v)?new Intl.NumberFormat(LOC[lang],{minimumFractionDigits:d,maximumFractionDigits:d}).format(v):'—';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const fd=s=>{const d=pd(s);return d?d.toLocaleDateString(LOC[lang],{day:'numeric',month:'short',year:'numeric'}):''};
@@ -712,8 +713,8 @@ function bars(el,rows,unit,lowGood){
 function renderMe(){
   const c=S.my,cur=myCur(),st=calc(scoped(),c);
   renderCar(st);renderOb();
-  const F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
-  $('#figs').innerHTML=F('s_whkm',st.whkm,1,'Wh/km',1)+F('s_c100',st.c100,2,cur,1)+F('s_price',st.price,2,cur)+F('s_cost',st.cost,0,cur)+F('s_kwh',st.kwh,0,'kWh')+F('s_km',st.km,0,'km');
+  const F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(d<0?fmtF(v,-d):fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
+  $('#figs').innerHTML=F('s_whkm',st.whkm,1,'Wh/km',1)+F('s_c100',st.c100,-2,cur,1)+F('s_price',st.price,-2,cur)+F('s_cost',st.cost,0,cur)+F('s_kwh',st.kwh,0,'kWh')+F('s_km',st.km,0,'km');
   renderBattery(st,c);renderFuel(st,c,cur);
   const ms=monthAgg(scoped(),cur),keys=Object.keys(ms).sort().slice(-12),useCost=keys.some(k=>ms[k].cost>0);
   bars($('#months'),keys.map(k=>({l:ml(k),v:useCost?ms[k].cost:ms[k].kwh,n:useCost&&ms[k].kwh?fmt(ms[k].kwh,0)+' kWh':''})),useCost?cur:'kWh');
@@ -747,14 +748,14 @@ function renderExpenses(cur){
 function renderFuel(st,c,cur){
   const el=$('#fuelcmp');if(!el)return;
   if(!c||!num(c.fuelL100)||!num(c.fuelPrice)){el.innerHTML=c?`<p class="muted">${esc(t('fu_need'))} <a href="#car">${esc(t('edit_car'))}</a></p>`:'';return}
-  const p100=c.fuelL100*c.fuelPrice,e100=st.c100,F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
+  const p100=c.fuelL100*c.fuelPrice,e100=st.c100,F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(d<0?fmtF(v,-d):fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
   const sv=num(e100)?p100-e100:null,tot=num(sv)&&num(st.km)?sv*st.km/100:null;
   el.innerHTML=`<h3>${esc(t('fu_h'))}</h3><div class="figs">${F('fu_save1000',num(sv)?sv*10:null,0,cur,1)+F('fu_total',tot,0,cur,1)+F('fu_p100',p100,2,cur)+F('fu_e100',e100,2,cur)}</div><p class="muted">${esc(t('fu_note').replace('{l}',fmt(c.fuelL100,1)).replace('{p}',fmt(c.fuelPrice,2)+' '+cur))}</p>`;
 }
 function renderBattery(st,c){
   let h=st.health,src=st.hsrc,cn=0;
   if(h==null&&num(st.range)){const b=commNew(c);if(num(b.v)){h=st.range/b.v*100;src='comm';cn=b.n}}
-  const F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
+  const F=(k,v,d,u,key)=>`<div class="fig${key?' key':''}"><b>${num(v)?esc(d<0?fmtF(v,-d):fmt(v,d))+(u?`<small>${esc(u)}</small>`:''):'—'}</b><span>${esc(t(k))}</span></div>`;
   $('#bfigs').innerHTML=F('s_health',h,1,'%',1)+F('b_cap',st.cap,1,'kWh',1)+F('s_range',st.range,0,'km')+(c&&num(c.capNew)?F('nb_cap',c.capNew,1,'kWh'):'');
   const nt=[num(st.cap)?t('b_capn').replace('{n}',st.capN):t('b_nocap')];if(src)nt.push(t('b_hsrc_'+src).replace('{n}',cn));
   $('#bnote').textContent=nt.join(' · ');
