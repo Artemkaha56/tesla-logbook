@@ -69,7 +69,8 @@ const say = async (d, text, ms = 500) => {
   w.location.hash = 'car'; await sleep(200);
   assert.equal(d.querySelectorAll('#ai-prov, [id^="ai-k-"], #aiset').length, 0);
   assert.equal(w.localStorage.getItem('tl-ai'), null);
-  ok('settings have no AI choice and no key fields for users');
+  assert.ok(d.getElementById('adminset').hidden, 'no owner panel in local mode');
+  ok('settings have no AI choice and no key fields for users, no owner panel');
 
   const lang = d.getElementById('lang'); lang.value = 'da'; lang.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(100);
   assert.equal(d.querySelector('#accset h2').textContent, 'Konto');
@@ -88,7 +89,7 @@ const say = async (d, text, ms = 500) => {
 
 /* ---------- 2. Cloud mode with a fake Supabase ---------- */
 {
-  const rows = new Map(); const invoked = []; const uploads = []; let signed = false;
+  const rows = new Map(); const invoked = []; const uploads = []; let signed = false; let nextReply = CHARGE;
   const session = { user: { id: 'u-123', email: 'artem@example.com' } };
   const query = () => {
     const st = { f: [], op: 'select', range: null, single: false, payload: null };
@@ -120,8 +121,8 @@ const say = async (d, text, ms = 500) => {
       createSignedUrls: async (ids) => ({ data: ids.map((p) => ({ path: p, signedUrl: 'https://signed.test/' + p, error: null })), error: null }),
       list: async () => ({ data: [], error: null }), remove: async () => ({ error: null }),
     }) },
-    functions: { invoke: async (name, { body }) => { invoked.push({ name, body }); return { data: { text: JSON.stringify(CHARGE), provider: 'anthropic', model: 'claude-haiku-5-5', left: 49 }, error: null }; } },
-    rpc: async () => ({ data: 0, error: null }),
+    functions: { invoke: async (name, { body }) => { invoked.push({ name, body }); return { data: { text: JSON.stringify(nextReply), provider: 'anthropic', model: 'claude-haiku-5-5', left: 49 }, error: null }; } },
+    rpc: async (name) => (name === 'admin_stats' ? { data: { users: 12, users_7d: 3, cars: 9, cars_shared: 4, entries: 321, posts: 5, ai_today: 17, ai_7d: 88, ai_30d: 300, ai_users_today: 6, ai_max_user_today: 7 }, error: null } : { data: 0, error: null }),
   };
   const { w, d, errors } = await open({
     'config.js': 'window.TL_CONFIG={supabaseUrl:"https://demo.supabase.co",supabaseKey:"sb_publishable_test"};',
@@ -130,7 +131,9 @@ const say = async (d, text, ms = 500) => {
   assert.equal(w.TLAPI.mode, 'cloud');
   assert.ok(!d.getElementById('auth').hidden, 'sign-in screen shown');
   assert.ok(d.body.classList.contains('authon'));
-  ok('cloud mode: sign-in screen first');
+  assert.equal(d.querySelectorAll('#authform .feat li').length, 4);
+  assert.match(d.querySelector('#authform .feat').textContent, /ИИ|AI/);
+  ok('cloud mode: sign-in screen first, with 4 points about what the site does');
 
   d.getElementById('au-email').value = 'artem@example.com';
   d.getElementById('au-pass').value = 'wrong';
@@ -149,6 +152,11 @@ const say = async (d, text, ms = 500) => {
   const paths = [...rows.keys()];
   assert.ok(paths.some((p) => p.startsWith('data/users/u-123/car/items/')), 'item stored under the user');
   ok('text → ai-read function → charge stored in Supabase under the user');
+  nextReply = { records: [{ type: 'expense', date: '2026-12-10', cat: 'tires', cost: 4200, currency: 'DKK' }] };
+  await say(d, 'купил зимние шины за 4200 крон', 900);
+  const exp = [...rows.entries()].find(([k, v]) => k.startsWith('data/users/u-123/car/items/') && v.type === 'expense');
+  assert.ok(exp, 'expense stored'); assert.equal(exp[1].cat, 'tires'); assert.equal(exp[1].cost, 4200);
+  ok('“bought winter tyres for 4200” → expense, category tyres, 4200 DKK');
 
   // A photo entry: the picture gets a signed URL
   rows.set('data/users/u-123/car/items/ph1', { type: 'photo', date: '2026-12-13', note: 'car', asset: 'u-123/ph1.jpg' });
@@ -161,6 +169,10 @@ const say = async (d, text, ms = 500) => {
   w.location.hash = 'car'; await sleep(200);
   assert.match(d.getElementById('acc-who').textContent, /artem@example\.com/);
   ok('account shows the signed-in e-mail');
+  await sleep(200);
+  assert.ok(!d.getElementById('adminset').hidden, 'owner panel visible for the owner');
+  assert.match(d.getElementById('admfigs').textContent, /321/); assert.match(d.getElementById('admfigs').textContent, /17/);
+  ok('owner panel: users, entries and AI use today (only for the owner)');
   assert.deepEqual(errors, []);
   ok('no script errors (cloud)');
   w.close();
@@ -177,6 +189,8 @@ const say = async (d, text, ms = 500) => {
     S('data/users/local/car/items/c3', { type: 'charge', date: '2026-12-07', kwh: 10, cost: 50, currency: 'DKK', location: 'public', created: 3 });
     S('data/users/local/car/items/t1', { type: 'trip', date: '2026-12-02', km: 100, kwh: 19, temp_c: -3, created: 4 });
     S('data/users/local/car/items/t2', { type: 'trip', date: '2026-07-02', km: 100, kwh: 14, temp_c: 22, created: 5 });
+    S('data/users/local/car/items/e1', { type: 'expense', date: '2026-10-20', cat: 'tires', cost: 4000, currency: 'DKK', odometer_km: 9000, created: 8 });
+    S('data/users/local/car/items/e2', { type: 'expense', date: '2026-11-02', cat: 'insurance', cost: 6000, currency: 'DKK', created: 9 });
     S('data/users/local/car/items/b1', { type: 'battery', date: '2026-12-10', range_km: 560, odometer_km: 9873, created: 6 });
     S('cars/other1', { model: 'Model Y', year: 2026, variant: 'Premium Long Range RWD', nick: 'Ole', currency: 'DKK', stats: { n: 5, whkm: 150, range: 600, odo: 2000, km: 2000 } });
     S('cars/local', { model: 'Model Y', year: 2026, variant: 'Premium Long Range RWD', nick: 'Artem', currency: 'DKK', stats: { n: 6, whkm: 165, range: 560, odo: 9873, km: 9873 } });
@@ -209,6 +223,11 @@ const say = async (d, text, ms = 500) => {
   // petrol 6.5 l × 14 = 91 DKK/100 km; electricity 3.101 DKK/kWh × 165 Wh/km = 51.17 → saved 398 DKK per 1000 km, ≈3932 over 9873 km
   assert.match(fu, /91/); assert.match(fu, /51,17/); assert.match(fu, /398/); assert.match(fu, /3\s?932/);
   ok('versus petrol: 91 vs 51,17 DKK per 100 km, 398 DKK saved per 1000 km');
+  const ex = d.getElementById('exb').textContent, exn = d.getElementById('exnote').textContent;
+  assert.match(ex, /Зарядка/); assert.match(ex, /Шины и диски/); assert.match(ex, /Страховка/); assert.match(ex, /6\s?000 DKK/);
+  // 285 charging + 4000 + 6000 = 10 285 DKK; odometer 9000 → 9873 = 873 km → 1178,12 DKK per 100 km
+  assert.match(exn, /10\s?285 DKK/); assert.match(exn, /1\s?178,12 DKK на 100 км/);
+  ok('all car costs: charging + tyres + insurance = 10 285 DKK for 12 months, per 100 km shown');
 
   w.location.hash = 'owners'; await sleep(400);
   const sc = d.getElementById('g-scatter');
@@ -229,12 +248,12 @@ const say = async (d, text, ms = 500) => {
   const blob = downloads.find((x) => x && x.type === 'application/json');
   assert.ok(blob, 'json blob created');
   const backup = JSON.parse(await blob.text());
-  assert.equal(backup.app, 'tesla-logbook'); assert.equal(backup.items.length, 6);
+  assert.equal(backup.app, 'tesla-logbook'); assert.equal(backup.items.length, 8);
   d.querySelector('[data-act=expcsv]').click(); await sleep(50);
   const csv = downloads.find((x) => x && /text\/csv/.test(x.type));
   const csvText = await csv.text();
-  assert.equal(csvText.split('\r\n').length, 7); assert.match(csvText, /;37,5;/);
-  ok('export: backup with 6 entries, CSV with 6 rows (semicolons, decimal comma)');
+  assert.equal(csvText.split('\r\n').length, 9); assert.match(csvText, /;37,5;/); assert.match(csvText, /Шины и диски/);
+  ok('export: backup with 8 entries, CSV with 8 rows incl. expense categories');
 
   // restore into an empty app
   const { w: w2, d: d2, errors: e2 } = await open({}, (w) => { w.localStorage.setItem('tl-lang', 'ru'); });
@@ -243,13 +262,13 @@ const say = async (d, text, ms = 500) => {
   Object.defineProperty(input, 'files', { value: [file], configurable: true });
   input.dispatchEvent(new w2.Event('change', { bubbles: true })); await sleep(800);
   const keys2 = []; for (let i = 0; i < w2.localStorage.length; i++) keys2.push(w2.localStorage.key(i));
-  assert.equal(keys2.filter((k) => k.startsWith('tldoc:data/users/local/car/items/')).length, 6);
+  assert.equal(keys2.filter((k) => k.startsWith('tldoc:data/users/local/car/items/')).length, 8);
   assert.ok(keys2.includes('tldoc:data/users/local/car'), 'car restored');
-  assert.match(d2.getElementById('dtmsg').textContent, /6/);
+  assert.match(d2.getElementById('dtmsg').textContent, /8/);
   input.dispatchEvent(new w2.Event('change', { bubbles: true })); await sleep(600);
   const keys3 = []; for (let i = 0; i < w2.localStorage.length; i++) keys3.push(w2.localStorage.key(i));
-  assert.equal(keys3.filter((k) => k.startsWith('tldoc:data/users/local/car/items/')).length, 6, 'no duplicates on second import');
-  ok('import: 6 entries and the car restored; importing again adds no duplicates');
+  assert.equal(keys3.filter((k) => k.startsWith('tldoc:data/users/local/car/items/')).length, 8, 'no duplicates on second import');
+  ok('import: 8 entries and the car restored; importing again adds no duplicates');
   assert.deepEqual(errors.concat(e2), []);
   ok('no script errors (new features)');
   w.close(); w2.close();

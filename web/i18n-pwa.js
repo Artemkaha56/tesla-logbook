@@ -2,6 +2,7 @@
    Merged into the page dictionary at start-up. */
 window.TL_I18N = {
 ru: {
+  auth_f1: "Сфотографируйте экран зарядки, расхода или чек — ИИ сам запишет цифры. Можно надиктовать или написать.", auth_f2: "Расход, цена 100 км, сезоны, шины, температура и все расходы на машину считаются сами.", auth_f3: "Здоровье батареи и реальный запас хода — по вашим данным.", auth_f4: "Сравнение с владельцами такой же Tesla — только если включите. Ваши записи видите только вы.", adm_h: "Панель владельца", adm_users: "Пользователей", adm_new: "Новых за 7 дней", adm_cars: "Машин", adm_shared: "Делятся итогами", adm_entries: "Записей", adm_posts: "Советов и зарядок", adm_ai_today: "ИИ сегодня", adm_ai_7d: "ИИ за 7 дней", adm_ai_30d: "ИИ за 30 дней", adm_ai_users: "Пользовались ИИ сегодня", adm_ai_max: "Максимум у одного сегодня", adm_note: "Видно только вам. Ключи ИИ, порядок и дневной лимит меняются в Supabase → Edge Functions → Secrets.",
   err_daily_limit: "На сегодня лимит распознаваний исчерпан — завтра снова, а сейчас можно заполнить вручную.", err_no_server: "ИИ работает только через сервер — заполните вручную.", err_no_server_key: "ИИ на сервере ещё не настроен — заполните вручную.",
   privacy: 'Ваши записи приватны. Общие итоги, отзывы, станции и показанные фото видят все владельцы, вошедшие в приложение, — не снимайте адреса и имена.',
   add_hint: 'ИИ сам поймёт, что это, и запишет куда нужно.',
@@ -27,6 +28,7 @@ ru: {
   err_network: 'Нет связи с сервером — проверьте интернет.', err_auth: 'Сессия истекла — войдите снова.',
 },
 uk: {
+  auth_f1: "Сфотографуйте екран зарядки, витрати або чек — ШІ сам запише цифри. Можна надиктувати або написати.", auth_f2: "Витрата, ціна 100 км, сезони, шини, температура й усі витрати на авто рахуються самі.", auth_f3: "Здоров’я батареї та реальний запас ходу — за вашими даними.", auth_f4: "Порівняння з власниками такої ж Tesla — лише якщо ввімкнете. Ваші записи бачите тільки ви.", adm_h: "Панель власника", adm_users: "Користувачів", adm_new: "Нових за 7 днів", adm_cars: "Авто", adm_shared: "Діляться підсумками", adm_entries: "Записів", adm_posts: "Порад і зарядок", adm_ai_today: "ШІ сьогодні", adm_ai_7d: "ШІ за 7 днів", adm_ai_30d: "ШІ за 30 днів", adm_ai_users: "Користувалися ШІ сьогодні", adm_ai_max: "Максимум в одного сьогодні", adm_note: "Бачите лише ви. Ключі ШІ, порядок і денний ліміт змінюються в Supabase → Edge Functions → Secrets.",
   err_daily_limit: "Ліміт розпізнавань на сьогодні вичерпано — завтра знову, а зараз можна заповнити вручну.", err_no_server: "ШІ працює лише через сервер — заповніть вручну.", err_no_server_key: "ШІ на сервері ще не налаштовано — заповніть вручну.",
   privacy: 'Ваші записи приватні. Спільні підсумки, відгуки, станції та показані фото бачать усі власники, що увійшли в застосунок, — не знімайте адреси й імена.',
   add_hint: 'ШІ сам зрозуміє, що це, і запише куди треба.',
@@ -52,6 +54,7 @@ uk: {
   err_network: 'Немає зв’язку із сервером — перевірте інтернет.', err_auth: 'Сесія завершилася — увійдіть знову.',
 },
 en: {
+  auth_f1: "Snap a charging or consumption screen or a receipt — the AI files the numbers. You can also dictate or type.", auth_f2: "Consumption, cost per 100 km, seasons, tyres, temperature and all car costs are worked out for you.", auth_f3: "Battery health and real-world range — from your own data.", auth_f4: "Compare with owners of the same Tesla — only if you switch it on. Your entries are visible only to you.", adm_h: "Owner panel", adm_users: "Users", adm_new: "New in 7 days", adm_cars: "Cars", adm_shared: "Sharing totals", adm_entries: "Entries", adm_posts: "Tips and chargers", adm_ai_today: "AI today", adm_ai_7d: "AI in 7 days", adm_ai_30d: "AI in 30 days", adm_ai_users: "Used AI today", adm_ai_max: "Most by one user today", adm_note: "Only you see this. AI keys, order and the daily limit are changed in Supabase → Edge Functions → Secrets.",
   err_daily_limit: "Today’s reading limit is used up — try tomorrow, or fill in by hand now.", err_no_server: "The AI works only through the server — fill in by hand.", err_no_server_key: "The AI isn’t set up on the server yet — fill in by hand.",
   privacy: 'Your entries are private. Shared totals, posts, chargers and shown photos are visible to all signed-in owners — don’t photograph addresses or names.',
   add_hint: 'The AI works out what it is and files it in the right place.',
@@ -78,6 +81,7 @@ en: {
   err_network: 'Can’t reach the server — check your internet.', err_auth: 'Your session ended — please sign in again.',
 },
 da: {
+  auth_f1: "Tag et billede af en opladning, dit forbrug eller en kvittering — AI’en noterer tallene. Du kan også indtale eller skrive.", auth_f2: "Forbrug, pris pr. 100 km, sæsoner, dæk, temperatur og alle bilens udgifter regnes ud for dig.", auth_f3: "Batteriets sundhed og reel rækkevidde — ud fra dine egne data.", auth_f4: "Sammenlign med ejere af samme Tesla — kun hvis du slår det til. Dine registreringer kan kun du se.", adm_h: "Ejerpanel", adm_users: "Brugere", adm_new: "Nye på 7 dage", adm_cars: "Biler", adm_shared: "Deler tal", adm_entries: "Registreringer", adm_posts: "Tips og ladere", adm_ai_today: "AI i dag", adm_ai_7d: "AI på 7 dage", adm_ai_30d: "AI på 30 dage", adm_ai_users: "Brugte AI i dag", adm_ai_max: "Mest for én bruger i dag", adm_note: "Kun du kan se dette. AI-nøgler, rækkefølge og daglig grænse ændres i Supabase → Edge Functions → Secrets.",
   err_daily_limit: "Dagens grænse for aflæsninger er brugt — prøv i morgen, eller udfyld manuelt nu.", err_no_server: "AI’en virker kun via serveren — udfyld manuelt.", err_no_server_key: "AI’en er endnu ikke sat op på serveren — udfyld manuelt.",
   privacy: 'Dine registreringer er private. Fælles tal, indlæg, ladere og viste billeder kan ses af alle ejere, der er logget ind — fotografér ikke adresser eller navne.',
   add_hint: 'AI’en finder selv ud af, hvad det er, og gemmer det det rigtige sted.',
@@ -104,6 +108,7 @@ da: {
   err_network: 'Kan ikke nå serveren — tjek din internetforbindelse.', err_auth: 'Din session er udløbet — log ind igen.',
 },
 sv: {
+  auth_f1: "Fota en laddning, din förbrukning eller ett kvitto — AI:n antecknar siffrorna. Du kan också diktera eller skriva.", auth_f2: "Förbrukning, pris per 100 km, säsonger, däck, temperatur och alla bilens kostnader räknas ut åt dig.", auth_f3: "Batterihälsa och verklig räckvidd — från dina egna data.", auth_f4: "Jämför med ägare av samma Tesla — bara om du slår på det. Dina poster ser bara du.", adm_h: "Ägarpanel", adm_users: "Användare", adm_new: "Nya på 7 dagar", adm_cars: "Bilar", adm_shared: "Delar siffror", adm_entries: "Poster", adm_posts: "Tips och laddare", adm_ai_today: "AI i dag", adm_ai_7d: "AI på 7 dagar", adm_ai_30d: "AI på 30 dagar", adm_ai_users: "Använde AI i dag", adm_ai_max: "Mest för en användare i dag", adm_note: "Bara du ser detta. AI-nycklar, ordning och daglig gräns ändras i Supabase → Edge Functions → Secrets.",
   err_daily_limit: "Dagens gräns för avläsningar är nådd — försök i morgon, eller fyll i för hand nu.", err_no_server: "AI:n fungerar bara via servern — fyll i för hand.", err_no_server_key: "AI:n är inte konfigurerad på servern ännu — fyll i för hand.",
   privacy: 'Dina poster är privata. Delade siffror, inlägg, laddare och visade bilder syns för alla inloggade ägare — fotografera inte adresser eller namn.',
   add_hint: 'AI:n listar själv ut vad det är och sparar det på rätt ställe.',
@@ -129,6 +134,7 @@ sv: {
   err_network: 'Når inte servern — kontrollera internet.', err_auth: 'Sessionen har gått ut — logga in igen.',
 },
 nb: {
+  auth_f1: "Ta bilde av en lading, forbruket eller en kvittering — AI-en noterer tallene. Du kan også diktere eller skrive.", auth_f2: "Forbruk, pris per 100 km, sesonger, dekk, temperatur og alle bilens kostnader regnes ut for deg.", auth_f3: "Batterihelse og reell rekkevidde — fra dine egne data.", auth_f4: "Sammenlign med eiere av samme Tesla — bare hvis du slår det på. Registreringene dine ser bare du.", adm_h: "Eierpanel", adm_users: "Brukere", adm_new: "Nye siste 7 dager", adm_cars: "Biler", adm_shared: "Deler tall", adm_entries: "Registreringer", adm_posts: "Tips og ladere", adm_ai_today: "AI i dag", adm_ai_7d: "AI siste 7 dager", adm_ai_30d: "AI siste 30 dager", adm_ai_users: "Brukte AI i dag", adm_ai_max: "Mest for én bruker i dag", adm_note: "Bare du ser dette. AI-nøkler, rekkefølge og daglig grense endres i Supabase → Edge Functions → Secrets.",
   err_daily_limit: "Dagens grense for avlesninger er brukt opp — prøv i morgen, eller fyll inn for hånd nå.", err_no_server: "AI-en fungerer bare via serveren — fyll inn for hånd.", err_no_server_key: "AI-en er ikke satt opp på serveren ennå — fyll inn for hånd.",
   privacy: 'Registreringene dine er private. Delte tall, innlegg, ladere og viste bilder er synlige for alle innloggede eiere — ikke ta bilde av adresser eller navn.',
   add_hint: 'AI-en finner selv ut hva det er og lagrer det på riktig sted.',
@@ -154,6 +160,7 @@ nb: {
   err_network: 'Får ikke kontakt med serveren — sjekk internett.', err_auth: 'Økten er utløpt — logg inn igjen.',
 },
 de: {
+  auth_f1: "Fotografiere eine Ladung, deinen Verbrauch oder einen Beleg — die KI trägt die Zahlen ein. Du kannst auch diktieren oder schreiben.", auth_f2: "Verbrauch, Kosten pro 100 km, Saisons, Reifen, Temperatur und alle Autokosten werden für dich berechnet.", auth_f3: "Akkuzustand und reale Reichweite — aus deinen eigenen Daten.", auth_f4: "Vergleich mit Besitzern desselben Tesla — nur wenn du es einschaltest. Deine Einträge siehst nur du.", adm_h: "Betreiber-Panel", adm_users: "Nutzer", adm_new: "Neu in 7 Tagen", adm_cars: "Autos", adm_shared: "Teilen Werte", adm_entries: "Einträge", adm_posts: "Tipps und Ladestationen", adm_ai_today: "KI heute", adm_ai_7d: "KI in 7 Tagen", adm_ai_30d: "KI in 30 Tagen", adm_ai_users: "Haben heute KI genutzt", adm_ai_max: "Meiste bei einem Nutzer heute", adm_note: "Nur du siehst das. KI-Schlüssel, Reihenfolge und Tageslimit änderst du in Supabase → Edge Functions → Secrets.",
   err_daily_limit: "Das Tageslimit für Erkennungen ist erreicht — morgen wieder, oder jetzt von Hand ausfüllen.", err_no_server: "Die KI funktioniert nur über den Server — bitte von Hand ausfüllen.", err_no_server_key: "Die KI ist auf dem Server noch nicht eingerichtet — bitte von Hand ausfüllen.",
   privacy: 'Deine Einträge sind privat. Geteilte Werte, Beiträge, Ladestationen und gezeigte Fotos sehen alle angemeldeten Besitzer — fotografiere keine Adressen oder Namen.',
   add_hint: 'Die KI erkennt selbst, was es ist, und speichert es an der richtigen Stelle.',
